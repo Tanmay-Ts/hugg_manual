@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Speak to an Expert — Hugg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --electra:rgb(85,185,131);--electra-dark:rgb(52,148,100);--electra-lite:rgb(230,248,238);
+  --doctor:rgb(251,249,244);--pancake:rgb(251,210,140);--pancake-dark:rgb(200,140,40);--pancake-lite:rgb(254,245,220);
+  --white:#fff;--iron-fist:rgb(204,204,204);--black:#000;--charcoal:rgb(30,30,30);--mid-grey:rgb(110,110,110);
+  --red:rgb(210,50,50);--red-lite:rgb(255,235,235);
+  --shadow:5px 5px 0px #000;--shadow-sm:3px 3px 0px #000;
+  --font-h:'Lora',Georgia,serif;--font-b:'Outfit',sans-serif;--r1:10px;--r2:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-b);color:var(--charcoal);background:var(--doctor);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+.nav{background:var(--white);border-bottom:2px solid var(--black);padding:0 16px;position:sticky;top:0;z-index:100}
+.nav-inner{max-width:700px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-brand{font-size:20px;font-weight:900;color:var(--black);text-decoration:none;letter-spacing:-0.03em}
+.nav-brand span{color:var(--electra)}
+.nav-back{font-size:13px;font-weight:600;color:var(--mid-grey);text-decoration:none;padding:8px 0;cursor:pointer;background:none;border:none;font-family:var(--font-b)}
+.nav-logo{height:30px;width:auto;display:block}
+.prog-wrap{background:var(--white);border-bottom:1px solid var(--iron-fist);padding:8px 12px}
+.prog-inner{max-width:700px;margin:0 auto}
+.prog-label{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--mid-grey);margin-bottom:7px}
+.prog-track{background:var(--iron-fist);border-radius:4px;height:6px;overflow:hidden}
+.prog-fill{background:var(--electra);height:100%;border-radius:4px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
+.main{max-width:700px;margin:0 auto;padding:10px 12px 100px}
+.step{display:none}.step.active{display:block;animation:fadeUp 0.35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.step-q{font-family:var(--font-h);font-size:clamp(15px,4vw,19px);font-weight:700;line-height:1.2;color:var(--black);margin-bottom:2px}
+.step-hint{font-size:12px;color:var(--mid-grey);font-weight:500;margin-bottom:8px}
+
+/* PRODUCT CARDS — with real images */
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.product-card{display:flex;flex-direction:column;background:var(--white);border:2px solid var(--iron-fist);border-radius:var(--r2);cursor:pointer;transition:all 0.15s;user-select:none;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.product-card.sel{border-color:var(--electra-dark);box-shadow:var(--shadow-sm)}
+.product-card-img{width:100%;height:110px;object-fit:contain;background:#fff;padding:8px;mix-blend-mode:multiply}
+.product-card-body{padding:8px 10px 10px}
+.product-card-name{font-size:13px;font-weight:800;color:var(--black);line-height:1.2;margin-bottom:2px}
+.product-card-desc{font-size:10px;color:var(--mid-grey);line-height:1.3}
+.product-card-check{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--iron-fist);background:var(--white);display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.product-card.sel .product-card-check{background:var(--electra-dark);border-color:var(--electra-dark)}
+.product-card-check svg{display:none}
+.product-card.sel .product-card-check svg{display:block}
+
+/* SYMPTOM CHIPS — bigger for mobile */
+.sym-groups{display:flex;flex-direction:column;gap:8px}
+.sym-group-label{font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid-grey);margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid var(--iron-fist)}
+.sym-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sym-chip{display:flex;align-items:center;gap:6px;padding:9px 8px;background:var(--white);border:2px solid var(--iron-fist);border-radius:10px;cursor:pointer;transition:all 0.15s;font-size:12px;font-weight:500;color:var(--charcoal);user-select:none;-webkit-tap-highlight-color:transparent;min-height:42px;line-height:1.3}
+.sym-chip.sel{border-color:var(--electra-dark);background:var(--electra-lite);font-weight:600;color:var(--black);box-shadow:var(--shadow-sm)}
+.chip-box{width:20px;height:20px;border:2px solid var(--iron-fist);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;background:var(--white)}
+.sym-chip.sel .chip-box{background:var(--electra-dark);border-color:var(--electra-dark)}
+.chip-box svg{display:none}
+.sym-chip.sel .chip-box svg{display:block}
+
+/* OPTIONS */
+.opt-list{display:flex;flex-direction:column;gap:8px}
+.opt-item{display:flex;align-items:center;gap:12px;padding:16px;background:var(--white);border:2px solid var(--iron-fist);border-radius:var(--r1);cursor:pointer;font-size:15px;font-weight:500;color:var(--charcoal);user-select:none;-webkit-tap-highlight-color:transparent;transition:all 0.15s;min-height:54px}
+.opt-item.sel{border-color:var(--electra-dark);background:var(--electra-lite);font-weight:700;color:var(--black);box-shadow:var(--shadow-sm)}
+.opt-radio{width:24px;height:24px;border-radius:50%;border:2px solid var(--iron-fist);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;background:var(--white)}
+.opt-item.sel .opt-radio{border-color:var(--electra-dark);background:var(--electra-dark)}
+.opt-dot{width:8px;height:8px;border-radius:50%;background:var(--white);display:none}
+.opt-item.sel .opt-dot{display:block}
+
+/* STOOL CARDS */
+.stool-cards{display:flex;flex-direction:column;gap:8px}
+.stool-card{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--white);border:2px solid var(--iron-fist);border-radius:var(--r1);cursor:pointer;transition:all 0.15s;user-select:none;-webkit-tap-highlight-color:transparent;min-height:54px}
+.stool-card.sel{border-color:var(--electra-dark);background:var(--electra-lite);box-shadow:var(--shadow-sm)}
+.stool-card .opt-radio{flex-shrink:0}
+.stool-card.sel .opt-radio{border-color:var(--electra-dark);background:var(--electra-dark)}
+.stool-card.sel .opt-dot{display:block}
+.stool-img{width:54px;height:36px;flex-shrink:0;border-radius:6px;overflow:hidden;border:1.5px solid var(--iron-fist);background:var(--doctor)}
+.stool-card.sel .stool-img{border-color:var(--electra-dark)}
+.stool-img svg{width:100%;height:100%}
+.stool-title{font-size:15px;font-weight:700;color:var(--charcoal)}
+.stool-desc{font-size:12px;color:var(--mid-grey);margin-top:1px;line-height:1.3}
+
+/* CONDITIONS */
+.cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cond-chip{display:flex;align-items:center;gap:8px;padding:11px 12px;background:var(--white);border:2px solid var(--iron-fist);border-radius:var(--r1);cursor:pointer;font-size:13px;font-weight:500;color:var(--charcoal);user-select:none;-webkit-tap-highlight-color:transparent;transition:all 0.15s;min-height:44px}
+.cond-chip.sel{border-color:var(--pancake-dark);background:var(--pancake-lite);font-weight:700;box-shadow:var(--shadow-sm)}
+.cond-chip .chip-box{width:20px;height:20px;border:2px solid var(--iron-fist);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--white);transition:all 0.15s}
+.cond-chip.sel .chip-box{background:var(--pancake-dark);border-color:var(--pancake-dark)}
+.cond-chip .chip-box svg{display:none}
+.cond-chip.sel .chip-box svg{display:block}
+.none-chip{grid-column:1/-1;background:var(--doctor);color:var(--mid-grey);font-style:italic}
+.none-chip.sel{font-style:normal;color:var(--charcoal);border-color:var(--charcoal);background:var(--white)}
+
+/* EXPLANATION */
+.expl-card{background:var(--white);border:2px solid var(--black);border-radius:var(--r2);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.expl-panel{border-bottom:2px solid var(--black);display:flex;flex-direction:column}
+.expl-panel:last-child{border-bottom:none}
+.expl-panel.worked{background:var(--electra-lite)}
+.expl-panel.missed{background:#fff4f4}
+.expl-panel-img{line-height:0;border-bottom:2px solid var(--black);overflow:hidden}
+.expl-panel-img img{width:100%;height:160px;object-fit:contain;display:block;background:#f5f5f2}
+.expl-panel-text{padding:12px 14px 14px}
+.expl-panel-eyebrow{font-size:9px;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;margin-bottom:5px}
+.expl-panel.worked .expl-panel-eyebrow{color:var(--electra-dark)}
+.expl-panel.missed .expl-panel-eyebrow{color:#CC2222}
+.expl-panel-headline{font-family:var(--font-h);font-size:clamp(14px,3.8vw,17px);font-weight:700;line-height:1.3;color:var(--black);margin-bottom:3px}
+.expl-panel-sub{font-size:12px;color:var(--charcoal);line-height:1.45;opacity:0.78}
+.change-line{margin:0;padding:13px 14px;background:var(--black);display:flex;align-items:center;gap:10px}
+.change-line-text{font-size:14px;font-weight:800;color:var(--white);line-height:1.4}
+.change-line-text em{color:var(--electra);font-style:normal}
+
+/* FORM */
+.form-card{background:var(--white);border:2px solid var(--black);border-radius:var(--r2);box-shadow:var(--shadow);padding:16px}
+.f-field{margin-bottom:12px}
+.f-label{display:block;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--mid-grey);margin-bottom:5px}
+.f-input{width:100%;padding:13px 14px;font-family:var(--font-b);font-size:16px;font-weight:500;color:var(--charcoal);background:var(--doctor);border:2px solid var(--iron-fist);border-radius:var(--r1);outline:none;transition:border-color 0.15s;-webkit-appearance:none}
+.f-input:focus{border-color:var(--electra-dark);background:var(--white)}
+.f-privacy{font-size:11px;color:var(--mid-grey);font-weight:500;display:flex;align-items:center;gap:6px;margin-top:2px;margin-bottom:12px}
+
+/* SLOTS */
+.slot-day-toggle{display:flex;background:var(--iron-fist);border-radius:var(--r1);border:2px solid var(--black);overflow:hidden;margin-bottom:10px;width:100%}
+.slot-day-btn{flex:1;padding:11px 0;font-family:var(--font-b);font-size:13px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--mid-grey);transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.slot-day-btn.active{background:var(--black);color:var(--white)}
+.slot-scarcity{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--red);margin-bottom:8px}
+.slot-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.8s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.slot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.slot-btn{padding:12px 4px;font-family:var(--font-b);font-size:12px;font-weight:600;border:2px solid var(--iron-fist);border-radius:8px;background:var(--white);color:var(--charcoal);cursor:pointer;transition:all 0.15s;text-align:center;min-height:44px;-webkit-tap-highlight-color:transparent}
+.slot-btn.sel{border-color:var(--electra-dark);background:var(--electra);color:var(--black);box-shadow:var(--shadow-sm);font-weight:800}
+.slot-btn.booked{background:var(--doctor);color:var(--iron-fist);border-color:var(--iron-fist);cursor:not-allowed;text-decoration:line-through;font-weight:400}
+.slot-loading{text-align:center;padding:20px;font-size:13px;color:var(--mid-grey);font-weight:500}
+.holiday-banner{background:var(--pancake-lite);border:2px solid var(--pancake-dark);border-radius:var(--r1);padding:16px;text-align:center;font-size:14px;font-weight:700;color:var(--pancake-dark);margin-bottom:10px}
+
+/* STICKY BTN */
+.sticky-btn{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--doctor);border-top:2px solid var(--black);padding:12px 16px 16px;display:none}
+.sticky-btn.visible{display:block}
+.btn-next{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--electra);color:var(--black);font-family:var(--font-b);font-size:15px;font-weight:800;padding:16px 20px;border:2px solid var(--black);border-radius:var(--r1);box-shadow:var(--shadow);cursor:pointer;transition:transform 0.12s,box-shadow 0.12s;-webkit-tap-highlight-color:transparent;min-height:52px}
+.btn-next:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--black)}
+.btn-next:disabled{background:var(--iron-fist);cursor:not-allowed;transform:none;box-shadow:var(--shadow);opacity:0.55}
+.btn-submit{background:var(--black);color:var(--white)}
+.val-msg{font-size:12px;color:var(--red);font-weight:600;margin-top:8px;display:none}
+.val-msg.show{display:block}
+.err-banner{background:var(--red-lite);border:2px solid var(--red);border-radius:var(--r1);padding:10px 14px;font-size:13px;color:var(--red);font-weight:600;margin-bottom:10px;display:none}
+.err-banner.show{display:block}
+
+/* THANK YOU */
+.ty-card{background:var(--white);border:2px solid var(--black);border-radius:var(--r2);box-shadow:var(--shadow);padding:32px 20px;text-align:center}
+.ty-icon{font-size:52px;margin-bottom:14px}
+.ty-title{font-family:var(--font-h);font-size:clamp(22px,5vw,30px);font-weight:700;color:var(--black);margin-bottom:12px}
+.ty-sub{font-size:15px;color:var(--charcoal);line-height:1.8;margin-bottom:20px}
+.ty-sub strong{color:var(--black)}
+.ty-note{font-size:13px;color:var(--mid-grey);background:var(--pancake-lite);border:1px solid var(--pancake);border-radius:var(--r1);padding:12px 16px;margin-bottom:24px;font-weight:500}
+.btn-wa{display:inline-flex;align-items:center;gap:10px;background:#25D366;color:var(--white);font-family:var(--font-b);font-size:15px;font-weight:800;padding:15px 28px;border:2px solid var(--black);border-radius:var(--r1);box-shadow:var(--shadow-sm);text-decoration:none;min-height:52px}
+.ty-hours{font-size:12px;color:var(--mid-grey);margin-top:12px;font-weight:500}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(0,0,0,0.2);border-top-color:var(--black);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/"><img class="nav-logo" src="/hugg-logo.png" alt="Hugg"></a>
+    <button class="nav-back" onclick="goBack()">← Back</button>
+  </div>
+</nav>
+<div class="prog-wrap">
+  <div class="prog-inner">
+    <div class="prog-label" id="progLabel">Step 1 of 4</div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:25%"></div></div>
+  </div>
+</div>
+<main class="main">
+
+<!-- STEP 0 — PRODUCT -->
+<div class="step active" id="step0">
+  <div class="step-q">Which product are you using?</div>
+  <div class="step-hint">This helps us match you with the right nutritionist.</div>
+  <div class="product-grid">
+    <div class="product-card" data-value="ColCalm" onclick="selProduct(this)">
+      <div class="product-card-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <img class="product-card-img" src="/colcalm.png" alt="ColCalm">
+      <div class="product-card-body">
+        <div class="product-card-name">ColCalm</div>
+        <div class="product-card-desc">Jam for your colon</div>
+      </div>
+    </div>
+    <div class="product-card" data-value="Tumgard" onclick="selProduct(this)">
+      <div class="product-card-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <img class="product-card-img" src="/tumgard.png" alt="Tumgard">
+      <div class="product-card-body">
+        <div class="product-card-name">Tumgard</div>
+        <div class="product-card-desc">Jam for your stomach</div>
+      </div>
+    </div>
+    <div class="product-card" data-value="Mango Leaf Tonic" onclick="selProduct(this)">
+      <div class="product-card-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <img class="product-card-img" src="/mango-leaf-tonic.png" alt="Mango Leaf Tonic">
+      <div class="product-card-body">
+        <div class="product-card-name">Mango Leaf Tonic</div>
+        <div class="product-card-desc">For blood sugar</div>
+      </div>
+    </div>
+    <div class="product-card" data-value="Kalmegh Bitter" onclick="selProduct(this)">
+      <div class="product-card-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <img class="product-card-img" src="/kalmegh-bitter.png" alt="Kalmegh Bitter">
+      <div class="product-card-body">
+        <div class="product-card-name">Kalmegh Bitter</div>
+        <div class="product-card-desc">For your gut</div>
+      </div>
+    </div>
+    <div class="product-card" data-value="Not Purchased" onclick="selProduct(this)" style="grid-column:1/-1;flex-direction:row;align-items:center;padding:12px 14px;gap:12px;background:var(--doctor);">
+      <div class="product-card-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px">&#x1F6D2;</span>
+      <div style="padding:0">
+        <div class="product-card-name">I haven't purchased yet</div>
+        <div class="product-card-desc">Help me find the right product</div>
+      </div>
+    </div>
+  </div>
+  <button class="step-btn" id="btnS0" data-fn="g1" data-label="Continue →" data-disabled="true" style="display:none"></button>
+</div>
+
+<!-- STEP 1 — SYMPTOMS -->
+<div class="step" id="step1">
+  <div class="step-q">What is giving you trouble?</div>
+  <div class="step-hint">Select all that apply</div>
+  <div class="sym-groups">
+    <div>
+      <div class="sym-group-label">Upper Gut</div>
+      <div class="sym-list" id="upperList">
+        <div class="sym-chip" data-zone="upper" data-value="Acidity" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Acidity</div>
+        <div class="sym-chip" data-zone="upper" data-value="Heartburn" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Heartburn</div>
+        <div class="sym-chip" data-zone="upper" data-value="Burping" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Burping</div>
+        <div class="sym-chip" data-zone="upper" data-value="Too much gas" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Too much gas</div>
+        <div class="sym-chip" data-zone="upper" data-value="Stomach pain" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Stomach pain</div>
+        <div class="sym-chip" data-zone="upper" data-value="Heavy after eating" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Heavy after eating</div>
+        <div class="sym-chip" data-zone="upper" data-value="Loss of appetite" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Loss of appetite</div>
+        <div class="sym-chip" data-zone="upper" data-value="White coating on tongue" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>White coating</div>
+        <div class="sym-chip" data-zone="upper" data-value="Mouth ulcers" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Mouth ulcers</div>
+      </div>
+    </div>
+    <div>
+      <div class="sym-group-label">Lower Gut</div>
+      <div class="sym-list" id="lowerList">
+        <div class="sym-chip" data-zone="lower" data-value="Constipation" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Constipation</div>
+        <div class="sym-chip" data-zone="lower" data-value="Stool not formed" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Stool not formed</div>
+        <div class="sym-chip" data-zone="lower" data-value="Sticky stool" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Sticky stool</div>
+        <div class="sym-chip" data-zone="lower" data-value="Food pieces in stool" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Food in stool</div>
+        <div class="sym-chip" data-zone="lower" data-value="Mucus in stool" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Mucus in stool</div>
+        <div class="sym-chip" data-zone="lower" data-value="Toilet 3+ times daily" onclick="tS(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Toilet 3+ daily</div>
+      </div>
+    </div>
+  </div>
+  <button class="step-btn" id="btnS1" data-fn="g2" data-label="Continue →" data-disabled="true" style="display:none"></button>
+</div>
+
+<!-- STEP 2 — WORST SYMPTOM -->
+<div class="step" id="step2">
+  <div class="step-q">Which one bothers you the most?</div>
+  <div class="step-hint">Pick just one</div>
+  <div class="opt-list" id="optList"></div>
+  <button class="step-btn" id="btnS2" data-fn="g3" data-label="Continue →" data-disabled="true" style="display:none"></button>
+</div>
+
+<!-- STEP STOOL -->
+<div class="step" id="stepStool">
+  <div class="step-q">Which describes your stool best?</div>
+  <div class="step-hint">Pick the closest match</div>
+  <div class="stool-cards">
+    <div class="stool-card" data-value="hard" onclick="selStool(this)">
+      <div class="opt-radio"><div class="opt-dot"></div></div>
+      <div class="stool-img"><svg viewBox="0 0 54 36" fill="none"><rect width="54" height="36" fill="#f5f0e8"/><circle cx="18" cy="18" r="7" fill="#8B6914" opacity="0.8"/><circle cx="30" cy="14" r="5" fill="#7A5C10" opacity="0.7"/><circle cx="40" cy="20" r="6" fill="#8B6914" opacity="0.75"/></svg></div>
+      <div><div class="stool-title">Hard / dry pellets</div><div class="stool-desc">Difficult to pass, dry and crumbly</div></div>
+    </div>
+    <div class="stool-card" data-value="soft-formed" onclick="selStool(this)">
+      <div class="opt-radio"><div class="opt-dot"></div></div>
+      <div class="stool-img"><svg viewBox="0 0 54 36" fill="none"><rect width="54" height="36" fill="#f5f0e8"/><ellipse cx="27" cy="20" rx="16" ry="9" fill="#8B6914" opacity="0.75"/></svg></div>
+      <div><div class="stool-title">Soft but formed</div><div class="stool-desc">Passes easily, holds shape</div></div>
+    </div>
+    <div class="stool-card" data-value="loose" onclick="selStool(this)">
+      <div class="opt-radio"><div class="opt-dot"></div></div>
+      <div class="stool-img"><svg viewBox="0 0 54 36" fill="none"><rect width="54" height="36" fill="#f5f0e8"/><ellipse cx="27" cy="22" rx="20" ry="8" fill="#7A5C10" opacity="0.5"/></svg></div>
+      <div><div class="stool-title">Loose / mushy</div><div class="stool-desc">No defined shape, messy</div></div>
+    </div>
+    <div class="stool-card" data-value="watery" onclick="selStool(this)">
+      <div class="opt-radio"><div class="opt-dot"></div></div>
+      <div class="stool-img"><svg viewBox="0 0 54 36" fill="none"><rect width="54" height="36" fill="#f5f0e8"/><path d="M7 28 Q27 10 47 28" stroke="#7A5C10" stroke-width="4" fill="none" opacity="0.5"/></svg></div>
+      <div><div class="stool-title">Watery / diarrhoea</div><div class="stool-desc">Fully liquid, urgent</div></div>
+    </div>
+  </div>
+  <button class="step-btn" id="btnStool" data-fn="gFromStool" data-label="Continue →" data-disabled="true" style="display:none"></button>
+</div>
+
+<!-- STEP 3 — CONDITIONS -->
+<div class="step" id="step3">
+  <div class="step-q">Have you been diagnosed with any of these?</div>
+  <div class="step-hint">Select all that apply</div>
+  <div class="cond-grid">
+    <div class="cond-chip" data-value="IBD" onclick="tC(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>IBD</div>
+    <div class="cond-chip" data-value="Colitis" onclick="tC(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Colitis</div>
+    <div class="cond-chip" data-value="Crohn's" onclick="tC(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Crohn's</div>
+    <div class="cond-chip" data-value="Gastritis" onclick="tC(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Gastritis</div>
+    <div class="cond-chip" data-value="H. Pylori" onclick="tC(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>H. Pylori</div>
+    <div class="cond-chip" data-value="Diabetes" onclick="tC(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Diabetes</div>
+    <div class="cond-chip none-chip" data-value="None" onclick="tN(this)"><div class="chip-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>None of the above</div>
+  </div>
+  <button class="step-btn" id="btnS3" data-fn="g4" data-label="Continue →" data-disabled="true" style="display:none"></button>
+</div>
+
+<!-- STEP 4 — EXPLANATION -->
+<div class="step" id="step4">
+  <div id="explContent"></div>
+  <button class="step-btn" id="btnS4" data-fn="g5" data-label="This makes sense — Book my call →" data-disabled="false" style="display:none"></button>
+</div>
+
+<!-- STEP 5 — BOOKING FORM + LIVE SLOTS -->
+<div class="step" id="step5">
+  <div class="step-q">How do we reach you?</div>
+  <div class="step-hint" style="margin-bottom:12px">Your expert will call at the time you pick.</div>
+  <div class="form-card">
+    <div class="f-field">
+      <label class="f-label">Your Name</label>
+      <input class="f-input" type="text" id="inName" placeholder="Enter your name" autocomplete="name" oninput="chk5()">
+    </div>
+    <div class="f-field">
+      <label class="f-label">Phone Number</label>
+      <input class="f-input" type="tel" id="inPhone" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" oninput="chk5()">
+    </div>
+    <div class="f-privacy">🔒 We never share your number.</div>
+    <div class="f-field">
+      <label class="f-label">Pick a time for your callback</label>
+      <div class="slot-scarcity"><div class="slot-dot"></div>Limited slots — filling fast</div>
+      <div class="slot-day-toggle">
+        <button class="slot-day-btn active" id="btnToday" onclick="setDay('today')">Today</button>
+        <button class="slot-day-btn" id="btnTomorrow" onclick="setDay('tomorrow')">Tomorrow</button>
+      </div>
+      <div id="slotWrap">
+        <div class="slot-grid" id="slotGrid"></div>
+      </div>
+    </div>
+    <div class="err-banner" id="slotErr"></div>
+    <button class="step-btn" id="btnS5" data-fn="g6" data-label="Confirm my slot →" data-disabled="true" data-cls="btn-submit" style="display:none"></button>
+  </div>
+</div>
+
+<!-- STEP 6 — THANK YOU -->
+<div class="step" id="step6">
+  <div class="ty-card">
+    <div class="ty-icon">✅</div>
+    <div class="ty-title">You're all set.</div>
+    <div class="ty-sub" id="tyMsg">Our nutritionist will contact you at your selected slot.</div>
+  </div>
+</div>
+</main>
+
+<!-- STICKY BUTTON BAR -->
+<div class="sticky-btn" id="stickyBar">
+  <div style="max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px">
+    <div id="bodyMapWrap" style="display:none;flex-shrink:0;width:32px;height:52px">
+      <svg viewBox="0 0 54 88" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+        <ellipse cx="27" cy="10" rx="8" ry="9" fill="#EDEBE6" stroke="#666" stroke-width="1"/>
+        <path d="M19 7 Q20 2 27 1 Q34 2 35 7 Q32 5 27 5 Q22 5 19 7Z" fill="#555"/>
+        <rect x="23" y="18" width="8" height="5" rx="2" fill="#EDEBE6" stroke="#666" stroke-width="0.8"/>
+        <path d="M14 23 Q11 25 10 38 L9 55 Q10 58 16 59 L38 59 Q44 58 45 55 L44 38 Q43 25 40 23 L35 21 Q31 20 27 20 Q23 20 19 21Z" fill="#EDEBE6" stroke="#666" stroke-width="1"/>
+        <ellipse id="zoneUpper" cx="27" cy="35" rx="9" ry="7" fill="transparent" stroke="none" style="transition:all 0.35s"/>
+        <path id="zoneLower" d="M17 45 Q19 42 27 41 Q35 42 37 45 L38 54 Q36 58 27 58 Q18 58 16 54Z" fill="transparent" stroke="none" style="transition:all 0.35s"/>
+        <path d="M14 23 Q8 26 6 38 Q5 46 7 50 Q9 53 12 52 L13 47 L15 30Z" fill="#EDEBE6" stroke="#666" stroke-width="1"/>
+        <path d="M40 23 Q46 26 48 38 Q49 46 47 50 Q45 53 42 52 L41 47 L39 30Z" fill="#EDEBE6" stroke="#666" stroke-width="1"/>
+        <path d="M17 59 Q14 61 14 72 L13 84 Q14 87 18 87 Q21 87 22 84 L23 73 L24 59Z" fill="#EDEBE6" stroke="#666" stroke-width="1"/>
+        <path d="M37 59 Q40 61 40 72 L41 84 Q40 87 36 87 Q33 87 32 84 L31 73 L30 59Z" fill="#EDEBE6" stroke="#666" stroke-width="1"/>
+      </svg>
+    </div>
+    <div style="flex:1">
+    <button class="btn-next" id="stickyBtn"></button>
+    <div class="val-msg" id="stickyVal" style="margin-top:6px;text-align:center"></div>
+  </div></div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+const S={product:null,syms:[],upper:false,lower:false,worst:null,stoolQ:null,conds:[],slot:null,day:'today'};
+
+function setProg(n,t){document.getElementById('progLabel').textContent=`Step ${n} of ${t}`;document.getElementById('progFill').style.width=`${n/t*100}%`;}
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  const step=document.getElementById('step'+n);
+  step.classList.add('active');
+  const stepBtn=step.querySelector('.step-btn');
+  const bar=document.getElementById('stickyBar');
+  const sBtn=document.getElementById('stickyBtn');
+  const sVal=document.getElementById('stickyVal');
+  if(stepBtn && String(n)!=='6'){
+    bar.classList.add('visible');
+    sBtn.textContent=stepBtn.dataset.label||'Continue →';
+    sBtn.disabled=stepBtn.dataset.disabled==='true';
+    sBtn.className='btn-next'+(stepBtn.dataset.cls?' '+stepBtn.dataset.cls:'');
+    sBtn.onclick=window[stepBtn.dataset.fn];
+    sVal.textContent='';
+    stepBtn._sBtn=sBtn;stepBtn._sVal=sVal;
+  } else { bar.classList.remove('visible'); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function syncBtn(id,disabled){const b=document.getElementById(id);if(!b)return;b.dataset.disabled=disabled?'true':'false';if(b._sBtn)b._sBtn.disabled=disabled;}
+function showStickyVal(id,msg){const b=document.getElementById(id);if(b&&b._sVal)b._sVal.textContent=msg;}
+
+// PRODUCT
+function selProduct(el){document.querySelectorAll('.product-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');S.product=el.dataset.value;syncBtn('btnS0',false);}
+function g1(){if(!S.product){showStickyVal('btnS0','Please select a product.');return;}setProg(2,5);showStep(1);}
+
+// SYMPTOMS
+function tS(el){el.classList.toggle('sel');const v=el.dataset.value;if(el.classList.contains('sel')){if(!S.syms.includes(v))S.syms.push(v);}else S.syms=S.syms.filter(s=>s!==v);updBody();syncBtn('btnS1',S.syms.length===0);}
+// updBody defined below with body map logic
+const STOOL_SYMS=['Constipation','Stool not formed','Sticky stool','Food pieces in stool','Mucus in stool','Toilet 3+ times daily'];
+function isStoolRelated(sym){return STOOL_SYMS.includes(sym);}
+function g2(){if(!S.syms.length){showStickyVal('btnS1','Please select at least one symptom.');return;}if(S.syms.length===1){S.worst=S.syms[0];if(isStoolRelated(S.worst)){showStoolStep();return;}S.conds=[];syncBtn('btnS3',true);setProg(3,5);showStep(3);return;}const list=document.getElementById('optList');list.innerHTML='';S.syms.forEach(sym=>{const d=document.createElement('div');d.className='opt-item';d.dataset.value=sym;d.innerHTML=`<div class="opt-radio"><div class="opt-dot"></div></div>${sym}`;d.onclick=function(){document.querySelectorAll('#optList .opt-item').forEach(i=>i.classList.remove('sel'));d.classList.add('sel');S.worst=sym;syncBtn('btnS2',false);};list.appendChild(d);});S.worst=null;syncBtn('btnS2',true);setProg(3,5);showStep(2);}
+function selStool(el){document.querySelectorAll('.stool-card').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');S.stoolQ=el.dataset.value;syncBtn('btnStool',false);}
+function showStoolStep(){S.stoolQ=null;document.querySelectorAll('.stool-card').forEach(o=>o.classList.remove('sel'));syncBtn('btnStool',true);setProg(3,5);showStep('Stool');}
+function gFromStool(){if(!S.stoolQ){showStickyVal('btnStool','Please select one option.');return;}S.conds=[];syncBtn('btnS3',true);setProg(4,5);showStep(3);}
+function g3(){if(!S.worst){showStickyVal('btnS2','Please select one option.');return;}if(isStoolRelated(S.worst)){showStoolStep();return;}S.conds=[];syncBtn('btnS3',true);setProg(4,5);showStep(3);}
+function tC(el){document.querySelector('.none-chip').classList.remove('sel');S.conds=S.conds.filter(c=>c!=='None');el.classList.toggle('sel');const v=el.dataset.value;if(el.classList.contains('sel')){if(!S.conds.includes(v))S.conds.push(v);}else S.conds=S.conds.filter(c=>c!==v);syncBtn('btnS3',S.conds.length===0);}
+function tN(el){document.querySelectorAll('.cond-chip:not(.none-chip)').forEach(c=>c.classList.remove('sel'));S.conds=[];el.classList.toggle('sel');if(el.classList.contains('sel'))S.conds=['None'];syncBtn('btnS3',S.conds.length===0);}
+function g4(){if(!S.conds.length){showStickyVal('btnS3','Please make a selection.');return;}buildExpl();setProg(5,5);showStep(4);}
+
+// EXPLANATION DATA — real organ images
+// organ image map: [healthy, inflamed]
+const ORGAN_IMGS = {
+  stomach:   ['/stomach-healthy.png',           '/stomach-bad.png'],
+  intestine: ['/intestine-lining-healthy.png',  '/intestine-lining-bad.png'],
+  liver:     ['/liver-healthy.png',             '/liver-bad.png'],
+  both:      ['/intestine-healthy.png',         '/intestine-bad.png']
+};
+function getOrganImg(organ, healthy) {
+  const imgs = ORGAN_IMGS[organ] || ORGAN_IMGS.stomach;
+  return `<img src="${imgs[healthy?0:1]}" alt="${healthy?'Healthy':'Inflamed'} ${organ}" style="width:100%;height:160px;object-fit:contain;display:block;background:#f5f5f2;">`;
+}
+const E={'Acidity':{organ:'stomach',med:'antacid',bd:'The stomach has a protective layer. When healthy, acid stays inside and does its job.',bd2:'No burning. No discomfort.',ad:'Your protective layer has become weak. Now even a little acid feels like fire.',ad2:'The antacid gives relief for some time. But it never fixes the layer. So the burning keeps coming back.'},'Heartburn':{organ:'stomach',med:'antacid',bd:'The stomach lining is strong. Acid stays where it should.',bd2:'Nothing rises. Nothing burns.',ad:'The lining has become weak. Acid rises up into the chest.',ad2:'You eat carefully, still it burns. The problem is not the food — it is the lining.'},'Burping':{organ:'stomach',med:'habit changes',bd:'Food gets digested properly.',bd2:'No embarrassing burps.',ad:'Food is not getting digested fully. Gas builds up and pushes out from the top.',ad2:'Eating slow, eating less — nothing helps. Because the stomach lining is weak.'},'Too much gas':{organ:'intestine',med:'diet changes',bd:'Food breaks down properly. No extra gas, no bloating.',bd2:'You eat, you feel fine.',ad:'Food is not breaking down. It sits inside and rots — making gas.',ad2:'You stopped eating dal. Still gas. Because the intestine is the problem, not the food.'},'Stomach pain':{organ:'stomach',med:'tablet',bd:'The stomach lining is calm. No swelling, no pain.',bd2:'No pain signals.',ad:'The lining inside is swollen and irritated. That is causing the pain.',ad2:'The tablet gave relief. But it never fixed the swelling. So the pain keeps coming back.'},'Heavy after eating':{organ:'stomach',med:'diet changes',bd:'The stomach makes enough digestive juice.',bd2:'Even a full meal feels light.',ad:'Not enough digestive juice. Food just sits inside, undigested.',ad2:'You ate less, still heavy. Because the stomach is not digesting properly.'},'Loss of appetite':{organ:'stomach',med:'home remedies',bd:'Digestive juice signals hunger on time.',bd2:'You feel hungry. You eat. Simple.',ad:'Not enough digestive juice. The body stops sending hunger signals.',ad2:'Weeks with no appetite. This does not happen on its own.'},'White coating on tongue':{organ:'both',med:'tongue scraper',bd:'Food is getting absorbed properly. Tongue stays clean.',bd2:'Nothing to scrape.',ad:'Food is not getting digested. The leftover waste coats the tongue.',ad2:'You scrape it every morning, it comes back by evening. The problem is inside.'},'Mouth ulcers':{organ:'stomach',med:'gel / tablets',bd:'Stomach inflammation is under control.',bd2:'Ulcers heal and stay healed.',ad:'There is inflammation deep inside the gut. It comes out through the mouth as ulcers.',ad2:'The gel heals the ulcer. The inflammation inside stays. So another comes.'},'Constipation':{organ:'intestine',med:'Isabgol / laxatives',bd:'The intestine wall moves food forward at the right pace.',bd2:'Every morning, easy and on time.',ad:'The intestine wall is swollen. It cannot push food forward.',ad2:'You drank more water, took Isabgol. Still straining. Because the lining is the problem.'},'Stool not formed':{organ:'intestine',med:'diet changes',bd:'The intestine absorbs water properly. Stool takes proper shape.',bd2:'Proper, consistent every time.',ad:'The intestine lining is swollen. It cannot absorb water.',ad2:'You ate plain food. Still the same. Because the intestine lining is swollen.'},'Sticky stool':{organ:'intestine',med:'diet changes',bd:'Lining is healthy. No extra mucus. Stool passes clean.',bd2:'Easy to clean.',ad:'The lining is swollen and leaking extra mucus into the stool.',ad2:'It was never a food problem. The problem is inside the intestine lining.'},'Food pieces in stool':{organ:'intestine',med:'eating habits',bd:'Food gets broken down fully.',bd2:'Nothing wasted.',ad:'The intestine is pushing food out before it is digested.',ad2:'It keeps happening because the intestine lining is not working properly.'},'Mucus in stool':{organ:'intestine',med:'medicines',bd:'Intestine lining is healthy. Normal amount of mucus.',bd2:'Nothing extra.',ad:'The lining is very swollen. It is producing extra mucus to protect itself.',ad2:'This does not go away on its own.'},'Toilet 3+ times daily':{organ:'intestine',med:'tablets / diet',bd:'Intestine is calm. It processes food steadily.',bd2:'Once or twice a day. Normal.',ad:'The intestine reacts badly to food. It pushes everything out quickly.',ad2:'You avoided spicy food. Still 3-4 times. Because the lining is the problem.'}};
+const CE={'H. Pylori':{organ:'stomach',med:'HP Kit',bd:'The HP Kit killed the H. Pylori bacteria.',bd2:'14 days, every tablet. It did its job.',ad:'But the stomach lining — damaged by the infection — was never healed.',ad2:'An unhealed lining feels exactly like the infection is still there.'},'Gastritis':{organ:'stomach',med:'HP Kit',bd:'The HP Kit killed the H. Pylori bacteria.',bd2:'14 days, every tablet.',ad:'But the stomach lining — which got damaged — was never healed.',ad2:'An unhealed lining keeps sending pain signals.'},'Colitis':{organ:'intestine',med:'Mesacol / Azoran',bd:'Mesacol reduced the swelling in the intestine.',bd2:'Regular doses. Swelling under control.',ad:'But the good bacteria in the gut was never restored.',ad2:'Swelling managed. Gut bacteria still out of balance.'},"Crohn's":{organ:'intestine',med:'Mesacol / Azoran',bd:'Mesacol reduced the swelling.',bd2:'Swelling under control.',ad:'But the good bacteria in the gut was never restored.',ad2:'Gut bacteria still out of balance.'},'IBD':{organ:'intestine',med:'Mesacol / Azoran',bd:'Mesacol reduced the swelling.',bd2:'Swelling under control.',ad:'But the good bacteria was never restored.',ad2:'Gut bacteria still out of balance.'},'Diabetes':{organ:'liver',med:'Metformin / insulin',bd:'Metformin controls how much sugar enters the blood.',bd2:'Taking it every day.',ad:'But the liver — where sugar is stored — has never been addressed.',ad2:'That is why numbers are never fully stable.'}};
+const MIXED={organ:'both',med:'different medicines',bd:'Stomach and intestine are healthy. They work together.',bd2:'Upper body fine. Lower body fine.',ad:'Both the stomach and intestine have become swollen and irritated.',ad2:'You took one medicine for acidity, another for constipation. Because it was always one problem.'};
+function buildExpl(){
+  const condKeys=Object.keys(CE);
+  const mc=S.conds.find(c=>condKeys.includes(c));
+  let e;
+  if(mc){e=CE[mc];}
+  else if(S.worst&&E[S.worst]){e=E[S.worst];}
+  else if(S.upper&&S.lower){e=MIXED;}
+  else{e=E[S.worst]||Object.values(E)[0];}
+  const isCond=!!mc;
+  const wL=isCond?`✓ What ${e.med} did`:'✓ When it is working fine';
+  const mL=isCond?'⚠ What it never fixed':'⚠ What actually went wrong';
+  document.getElementById('explContent').innerHTML=`
+    <div class="expl-card">
+      <div class="expl-panel worked">
+        <div class="expl-panel-img">${getOrganImg(e.organ,true)}</div>
+        <div class="expl-panel-text">
+          <div class="expl-panel-eyebrow">${wL}</div>
+          <div class="expl-panel-headline">${e.bd}</div>
+          <div class="expl-panel-sub">${e.bd2||''}</div>
+        </div>
+      </div>
+      <div class="expl-panel missed">
+        <div class="expl-panel-img">${getOrganImg(e.organ,false)}</div>
+        <div class="expl-panel-text">
+          <div class="expl-panel-eyebrow">${mL}</div>
+          <div class="expl-panel-headline">${e.ad}</div>
+          <div class="expl-panel-sub">${e.ad2||''}</div>
+        </div>
+      </div>
+      <div class="change-line"><span style="font-size:20px">💡</span><div class="change-line-text">That's what <em>actually</em> needs to change.</div></div>
+    </div>`;
+}
+
+// LIVE SLOTS — with time filter (2hr ahead) and holiday detection
+async function g5(){setProg(5,5);S.day='today';S.slot=null;showStep(5);await loadSlots('today');}
+
+function getMinSlotTime(day){
+  if(day==='tomorrow') return '00:00';
+  // Use IST (UTC+5:30)
+  const now=new Date(new Date().getTime()+(5.5*60*60*1000));
+  now.setMinutes(now.getMinutes()+120);
+  const h=now.getUTCHours();
+  const rawM=now.getUTCMinutes();
+  const m=Math.ceil(rawM/10)*10;
+  if(m>=60) return `${String(h+1).padStart(2,'0')}:00`;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+async function loadSlots(day){
+  S.day=day;S.slot=null;chk5();
+  const wrap=document.getElementById('slotWrap');
+  wrap.innerHTML='<div class="slot-loading">Loading available slots… <span class="spinner"></span></div>';
+  try{
+    const ctrl=new AbortController();
+    const tid=setTimeout(()=>ctrl.abort(),30000);
+    const res=await fetch(`${API_BASE}/api/slots?product=${encodeURIComponent(S.product)}&day=${day}`,{signal:ctrl.signal});
+    clearTimeout(tid);
+    const data=await res.json();
+
+    if(data.holiday){
+      wrap.innerHTML=`<div class="holiday-banner">🎉 ${data.holiday_note || 'Holiday'} — No calls scheduled on this day.</div>`;
+      return;
+    }
+
+    const minTime=getMinSlotTime(day);
+    wrap.innerHTML='<div class="slot-grid" id="slotGrid"></div>';
+    const grid=document.getElementById('slotGrid');
+
+    let visibleCount=0;
+    data.slots.forEach(({time,booked})=>{
+      if(day==='today' && time<=minTime) return; // hide past + within 2hrs
+      visibleCount++;
+      const el=document.createElement('button');
+      el.className='slot-btn'+(booked?' booked':'');
+      el.textContent=time;el.disabled=booked;
+      if(!booked)el.onclick=function(){document.querySelectorAll('.slot-btn').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');S.slot=time;chk5();};
+      grid.appendChild(el);
+    });
+
+    if(visibleCount===0){
+      wrap.innerHTML='<div style="text-align:center;padding:16px;font-size:13px;color:var(--mid-grey);font-weight:500">No more slots available today. Try tomorrow!</div>';
+    }
+  }catch(err){
+    const emsg=err.name==='AbortError'?'Loading took too long.':'Could not load slots. Check your connection.';
+    wrap.innerHTML=`<div style="color:var(--red);font-size:13px;padding:16px;text-align:center;font-weight:600">${emsg}<br><br><button onclick="loadSlots('${S.day}')" style="padding:10px 20px;font-family:var(--font-b);font-size:13px;font-weight:700;background:var(--black);color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:4px">↻ Try Again</button></div>`;
+  }
+}
+
+function setDay(d){
+  document.getElementById('btnToday').classList.toggle('active',d==='today');
+  document.getElementById('btnTomorrow').classList.toggle('active',d==='tomorrow');
+  loadSlots(d);
+}
+function chk5(){const n=document.getElementById('inName').value.trim(),p=document.getElementById('inPhone').value.trim();const validPhone=p.length===10&&!/^0+$/.test(p)&&/^[6-9]/.test(p);syncBtn('btnS5',!(n.length>1&&validPhone&&S.slot));}
+
+// SUBMIT
+async function g6(){
+  const n=document.getElementById('inName').value.trim(),p=document.getElementById('inPhone').value.trim();
+  if(!n||p.length!==10||!S.slot){showStickyVal('btnS5','Please fill in your name, phone number and pick a slot.');return;}
+  const sBtn=document.getElementById('stickyBtn');
+  sBtn.disabled=true;sBtn.innerHTML='Booking… <span class="spinner"></span>';
+  const errBanner=document.getElementById('slotErr');errBanner.classList.remove('show');
+  try{
+    const controller=new AbortController();
+    const timeoutId=setTimeout(()=>controller.abort(),15000);
+    const res=await fetch(`${API_BASE}/api/bookings`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({customer_name:n,customer_phone:p,product:S.product,symptoms:S.syms,stool_type:S.stoolQ,conditions:S.conds,slot_time:S.slot,day:S.day}),
+      signal:controller.signal
+    });
+    clearTimeout(timeoutId);
+    const data=await res.json();
+    if(!res.ok){
+      errBanner.textContent=data.error||'Something went wrong. Please try again.';
+      errBanner.classList.add('show');
+      sBtn.disabled=false;sBtn.textContent='Confirm my slot →';
+      if(res.status===409){S.slot=null;chk5();loadSlots(S.day);}
+      return;
+    }
+    document.getElementById('tyMsg').innerHTML=`Our nutritionist will contact you at <strong>${data.slot_time}</strong> on <strong>${data.slot_date}</strong>.`;
+    showStep(6);
+  }catch(err){
+    const msg=err.name==='AbortError'?'Request timed out. Please check your connection and try again.':'Could not reach server. Please check your internet and try again.';
+    errBanner.textContent=msg;
+    errBanner.classList.add('show');
+    sBtn.disabled=false;sBtn.textContent='Confirm my slot →';
+  }
+}
+
+// BACK BUTTON
+const stepHistory = [];
+const _origShowStep = showStep;
+showStep = function(n) {
+  stepHistory.push(n);
+  // Show body map only on step1
+  const bm = document.getElementById('bodyMapWrap');
+  if(bm) bm.style.display = (n===1) ? 'block' : 'none';
+  _origShowStep(n);
+};
+function goBack() {
+  // Block back from thank you page
+  const current = stepHistory[stepHistory.length - 1];
+  if (current === 6 || stepHistory.length <= 1) return;
+  stepHistory.pop();
+  const prev = stepHistory[stepHistory.length - 1];
+  stepHistory.pop();
+  showStep(prev);
+}
+
+// BODY MAP update
+function updBody(){
+  const uc=document.querySelectorAll('#upperList .sym-chip.sel').length;
+  const lc=document.querySelectorAll('#lowerList .sym-chip.sel').length;
+  S.upper=uc>0;S.lower=lc>0;
+  function zoneColor(n){
+    if(n===0)return['transparent','none'];
+    if(n===1)return['rgba(230,100,100,0.25)','rgba(200,60,60,0.7)'];
+    if(n===2)return['rgba(210,40,40,0.6)','rgb(180,20,20)'];
+    return['rgba(170,10,10,0.85)','rgb(120,0,0)'];
+  }
+  const zu=document.getElementById('zoneUpper'),zl=document.getElementById('zoneLower');
+  if(!zu||!zl) return;
+  const [uf,us]=zoneColor(uc);const [lf,ls]=zoneColor(lc);
+  if(S.upper){zu.style.fill=uf;zu.style.stroke=us;zu.style.strokeWidth='1.5';}
+  else{zu.style.fill='transparent';zu.style.stroke='none';}
+  if(S.lower){zl.style.fill=lf;zl.style.stroke=ls;zl.style.strokeWidth='1.5';}
+  else{zl.style.fill='transparent';zl.style.stroke='none';}
+}
+
+setProg(1,5);showStep(0);
+</script>
+</body>
+</html>

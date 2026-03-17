@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hugg Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--g:rgb(85,185,131);--gd:rgb(52,148,100);--gl:rgb(230,248,238);--y:rgb(251,210,140);--yd:rgb(180,120,20);--yl:rgb(254,245,220);--bg:rgb(248,248,245);--white:#fff;--border:rgb(220,220,215);--black:#000;--grey:rgb(110,110,110);--red:rgb(210,50,50);--red-l:rgb(255,235,235);--shadow:4px 4px 0 #000;--shadow-sm:2px 2px 0 #000;--font:'Outfit',sans-serif;--r:10px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:#1a1a1a;min-height:100vh}
+.topbar{background:var(--black);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:54px}
+.topbar-brand{font-size:18px;font-weight:900;color:#fff;letter-spacing:-0.03em}.topbar-brand span{color:var(--g)}
+.topbar-meta{font-size:12px;color:#888}.topbar-meta strong{color:var(--g)}
+.tabs{background:var(--white);border-bottom:2px solid var(--black);padding:0 20px;display:flex;gap:0;overflow-x:auto}
+.tab{padding:14px 18px;font-family:var(--font);font-size:13px;font-weight:700;color:var(--grey);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.15s;border:none;background:none;white-space:nowrap}
+.tab.active{color:var(--black);border-bottom-color:var(--black)}
+.panel{display:none}.panel.active{display:block}
+.controls{max-width:1200px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-btn{padding:6px 14px;font-family:var(--font);font-size:12px;font-weight:700;border:2px solid var(--border);border-radius:20px;background:var(--white);cursor:pointer;color:var(--grey);transition:all 0.15s}
+.filter-btn.active{background:var(--black);color:var(--white);border-color:var(--black)}
+.action-btn{padding:8px 16px;font-family:var(--font);font-size:12px;font-weight:700;border:2px solid var(--black);border-radius:var(--r);cursor:pointer;box-shadow:var(--shadow-sm);transition:all 0.12s}
+.action-btn.primary{background:var(--black);color:var(--white)}
+.action-btn.green{background:var(--g);color:var(--black)}
+.ml-auto{margin-left:auto}
+.summary-row{max-width:1200px;margin:0 auto;padding:0 20px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.stat{background:var(--white);border:2px solid var(--black);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow-sm)}
+.stat-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--grey);margin-bottom:4px}
+.stat-val{font-size:26px;font-weight:900;color:var(--black);line-height:1}
+.stat-sub{font-size:11px;color:var(--grey);margin-top:2px}
+.stat.green .stat-val{color:var(--gd)}.stat.amber .stat-val{color:var(--yd)}
+.grid{max-width:1200px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.nut-card{background:var(--white);border:2px solid var(--black);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.nut-header{padding:14px 16px;border-bottom:2px solid var(--black);display:flex;align-items:center;gap:12px}
+.nut-avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--black);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0;background:var(--gl);color:var(--gd)}
+.nut-info{flex:1;min-width:0}
+.nut-name{font-size:15px;font-weight:800;color:var(--black)}
+.nut-bio{font-size:11px;color:var(--grey);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nut-count{font-size:11px;font-weight:700;background:var(--black);color:var(--white);padding:3px 9px;border-radius:20px;flex-shrink:0}
+.bookings-list{max-height:360px;overflow-y:auto}
+.booking-row{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;transition:background 0.1s}
+.booking-row:last-child{border-bottom:none}
+.booking-row:hover{background:var(--bg)}
+.slot-pill{background:var(--black);color:#fff;font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0;min-width:46px;text-align:center}
+.booking-info{flex:1;min-width:0}
+.booking-name{font-size:13px;font-weight:700;color:var(--black)}
+.booking-phone{font-size:11px;color:var(--grey);margin-top:1px}
+.booking-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;border:1px solid}
+.tag.product{background:var(--gl);border-color:var(--gd);color:var(--gd)}
+.tag.date{background:#f0f0f0;border-color:#ccc;color:#555}
+.tag.cond{background:var(--yl);border-color:var(--yd);color:var(--yd)}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.status-dot.pending{background:var(--y)}.status-dot.confirmed{background:var(--g)}.status-dot.completed{background:#999}.status-dot.cancelled{background:var(--red)}
+.booking-actions{display:flex;gap:4px;flex-shrink:0}
+.act-btn{font-size:10px;font-weight:700;padding:3px 7px;border:1.5px solid var(--border);border-radius:5px;background:var(--white);cursor:pointer;font-family:var(--font);transition:all 0.12s}
+.act-btn:hover{border-color:var(--black);background:var(--black);color:var(--white)}
+.act-btn.confirm{border-color:var(--gd);color:var(--gd)}.act-btn.confirm:hover{background:var(--gd);color:#fff;border-color:var(--gd)}
+.act-btn.cancel{border-color:var(--red);color:var(--red)}.act-btn.cancel:hover{background:var(--red);color:#fff}
+.empty-state{padding:28px 16px;text-align:center;color:var(--grey);font-size:13px}
+.empty-state span{font-size:28px;display:block;margin-bottom:6px}
+
+/* NUTRITIONIST MANAGEMENT */
+.nut-mgmt-grid{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.nut-mgmt-card{background:var(--white);border:2px solid var(--black);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.nut-mgmt-top{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.nut-mgmt-av{width:44px;height:44px;border-radius:50%;border:2px solid var(--black);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0;background:var(--gl);color:var(--gd)}
+.nut-mgmt-info{flex:1;min-width:0}
+.nut-mgmt-name{font-size:14px;font-weight:800;color:var(--black)}
+.nut-mgmt-spec{font-size:11px;color:var(--grey);margin-top:2px}
+.status-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em}
+.badge-active{background:var(--gl);color:var(--gd);border:1px solid var(--gd)}
+.badge-inactive{background:var(--red-l);color:var(--red);border:1px solid var(--red)}
+.nut-mgmt-body{padding:12px 16px;font-size:12px;color:var(--grey)}
+.nut-mgmt-row{margin-bottom:6px;display:flex;gap:6px;align-items:flex-start}
+.nut-mgmt-row strong{color:var(--black);font-weight:700}
+.day-chip{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;margin:1px;background:var(--gl);color:var(--gd);border:1px solid var(--gd)}
+.day-chip.off{background:#f0f0f0;color:#aaa;border-color:#ddd}
+.prod-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin:2px;background:var(--yl);color:var(--yd);border:1px solid var(--yd)}
+.nut-mgmt-actions{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+.nut-edit-btn{flex:1;padding:8px;font-family:var(--font);font-size:12px;font-weight:700;background:var(--black);color:#fff;border:none;border-radius:var(--r);cursor:pointer}
+.nut-del-btn{padding:8px 14px;font-family:var(--font);font-size:12px;font-weight:700;background:var(--white);color:var(--red);border:1.5px solid var(--red);border-radius:var(--r);cursor:pointer}
+.nut-del-btn:hover{background:var(--red);color:#fff}
+
+/* HOLIDAYS */
+.holiday-section{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.holiday-section{grid-template-columns:1fr}}
+.holiday-panel{background:var(--white);border:2px solid var(--black);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.holiday-panel-header{padding:14px 16px;border-bottom:2px solid var(--black);font-size:14px;font-weight:800;color:var(--black);display:flex;align-items:center;justify-content:space-between}
+.holiday-list{padding:12px 16px}
+.holiday-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.holiday-row:last-child{border-bottom:none}
+.holiday-date{font-size:13px;font-weight:700;color:var(--black)}
+.holiday-note{font-size:12px;color:var(--grey);flex:1}
+.holiday-who{font-size:11px;color:var(--mid-grey);background:#f0f0f0;padding:2px 8px;border-radius:10px}
+.del-holiday-btn{padding:3px 8px;font-family:var(--font);font-size:11px;font-weight:700;background:var(--white);color:var(--red);border:1.5px solid var(--red);border-radius:5px;cursor:pointer;flex-shrink:0}
+.del-holiday-btn:hover{background:var(--red);color:#fff}
+
+/* CALL SUMMARIES */
+.summaries-wrap{max-width:1200px;margin:0 auto;padding:20px}
+.summary-card{background:var(--white);border:2px solid var(--black);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.summary-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.summary-name{font-size:14px;font-weight:800;color:var(--black)}
+.summary-phone{font-size:12px;color:var(--grey)}
+.summary-time{font-size:11px;color:var(--grey);margin-left:auto}
+.summary-body{padding:14px 16px}
+.summary-text{font-size:14px;color:var(--black);line-height:1.6;margin-bottom:8px}
+.summary-meta{display:flex;gap:8px;flex-wrap:wrap}
+.summary-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;border:1.5px solid}
+.badge-pos{background:#edf9f3;border-color:var(--gd);color:var(--gd)}
+.badge-neg{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.badge-neu{background:#f0f0f0;border-color:#ccc;color:#555}
+.webhook-info{background:var(--yl);border:2px solid var(--yd);border-radius:var(--r);padding:14px 16px;margin:20px;font-size:13px;color:var(--black);line-height:1.6}
+.webhook-url{font-family:monospace;font-size:12px;background:var(--white);padding:4px 8px;border-radius:4px;border:1px solid var(--border);word-break:break-all}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border:2px solid var(--black);border-radius:16px;box-shadow:var(--shadow);width:100%;max-width:540px;max-height:90vh;overflow-y:auto}
+.modal-header{padding:18px 20px;border-bottom:2px solid var(--black);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--white);z-index:1}
+.modal-title{font-size:16px;font-weight:800;color:var(--black)}
+.modal-close{width:30px;height:30px;border-radius:50%;border:2px solid var(--black);background:var(--white);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700}
+.modal-body{padding:20px}
+.f-group{margin-bottom:14px}
+.f-label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--grey);margin-bottom:5px}
+.f-input,.f-select,.f-textarea{width:100%;padding:10px 14px;font-family:var(--font);font-size:14px;font-weight:500;color:var(--black);background:var(--bg);border:2px solid var(--border);border-radius:var(--r);outline:none;transition:all 0.15s}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--black);background:var(--white)}
+.f-textarea{resize:vertical;min-height:60px}
+.f-select{-webkit-appearance:none;cursor:pointer}
+.f-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day-toggle{padding:8px 2px;border:2px solid var(--border);border-radius:7px;font-family:var(--font);font-size:11px;font-weight:700;text-align:center;cursor:pointer;background:var(--white);color:var(--grey);transition:all 0.15s}
+.day-toggle.on{border-color:var(--gd);background:var(--gl);color:var(--gd)}
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prod-toggle{padding:10px 8px;border:2px solid var(--border);border-radius:8px;font-family:var(--font);font-size:12px;font-weight:600;text-align:center;cursor:pointer;background:var(--white);color:var(--grey);transition:all 0.15s}
+.prod-toggle.on{border-color:var(--gd);background:var(--gl);color:var(--gd)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);border:2px solid var(--border);border-radius:var(--r)}
+.toggle-label{font-size:14px;font-weight:600;color:var(--black)}
+.toggle-sw{width:44px;height:24px;border-radius:12px;background:var(--border);border:none;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0}
+.toggle-sw.on{background:var(--gd)}
+.toggle-sw::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.toggle-sw.on::after{transform:translateX(20px)}
+.modal-footer{padding:16px 20px;border-top:2px solid var(--black);display:flex;gap:10px;position:sticky;bottom:0;background:var(--white)}
+.modal-save-btn{flex:1;padding:12px;font-family:var(--font);font-size:14px;font-weight:800;background:var(--black);color:#fff;border:none;border-radius:var(--r);cursor:pointer}
+.modal-save-btn:disabled{background:var(--border);cursor:not-allowed}
+.modal-cancel-btn{padding:12px 20px;font-family:var(--font);font-size:14px;font-weight:700;background:var(--white);color:var(--grey);border:2px solid var(--border);border-radius:var(--r);cursor:pointer}
+.f-err{font-size:12px;color:var(--red);font-weight:600;margin-top:6px;display:none}
+.f-err.show{display:block}
+
+.loading{text-align:center;padding:60px 20px;font-size:15px;color:var(--grey)}
+.cust-card{background:var(--white);border:2px solid var(--black);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.cust-header{padding:14px 16px;border-bottom:2px solid var(--black);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cust-avatar{width:40px;height:40px;border-radius:50%;background:var(--gl);border:2px solid var(--black);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:var(--gd);flex-shrink:0}
+.cust-info{flex:1;min-width:0}
+.cust-name{font-size:15px;font-weight:800;color:var(--black)}
+.cust-phone{font-size:12px;color:var(--grey);margin-top:1px}
+.cust-product{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;background:var(--gl);color:var(--gd);border:1px solid var(--gd)}
+.cust-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.cust-body{grid-template-columns:1fr}}
+.cust-section{background:var(--bg);border-radius:var(--r);padding:12px}
+.cust-section-title{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--grey);margin-bottom:8px}
+.cust-section-full{grid-column:1/-1}
+.health-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;margin:2px;background:var(--yl);color:var(--yd);border:1px solid var(--yd)}
+.context-item{font-size:12px;color:var(--black);line-height:1.5;padding:8px 0;border-bottom:1px solid var(--border)}
+.context-item:last-child{border-bottom:none}
+.context-date{font-size:10px;color:var(--grey);margin-bottom:3px}
+.cust-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.assign-select{padding:8px 12px;font-family:var(--font);font-size:13px;border:2px solid var(--border);border-radius:var(--r);background:var(--white);cursor:pointer;flex:1;min-width:180px}
+.assign-btn{padding:8px 16px;font-family:var(--font);font-size:12px;font-weight:700;background:var(--black);color:#fff;border:none;border-radius:var(--r);cursor:pointer}
+.assigned-badge{font-size:12px;font-weight:700;color:var(--gd);background:var(--gl);padding:4px 10px;border-radius:10px;border:1px solid var(--gd)}
+@media(max-width:768px){.nut-mgmt-grid{padding:12px;grid-template-columns:1fr}.modal-overlay{padding:10px;align-items:flex-end}.modal{max-height:95vh;border-radius:16px 16px 0 0;max-width:100%}.f-row2{grid-template-columns:1fr}.tab{padding:12px 10px;font-size:11px}}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(0,0,0,0.1);border-top-color:var(--black);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--black);color:#fff;font-size:13px;font-weight:600;padding:10px 18px;border-radius:var(--r);box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:all 0.25s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:600;display:none;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--white);border:2px solid var(--black);border-radius:14px;padding:24px;max-width:360px;width:100%;box-shadow:var(--shadow)}
+.confirm-title{font-size:15px;font-weight:800;color:var(--black);margin-bottom:8px}
+.confirm-sub{font-size:13px;color:var(--grey);margin-bottom:20px;line-height:1.5}
+.confirm-btns{display:flex;gap:10px}
+.confirm-yes{flex:1;padding:10px;font-family:var(--font);font-size:13px;font-weight:800;background:var(--red);color:#fff;border:none;border-radius:var(--r);cursor:pointer}
+.confirm-no{flex:1;padding:10px;font-family:var(--font);font-size:13px;font-weight:700;background:var(--white);color:var(--grey);border:2px solid var(--border);border-radius:var(--r);cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">Hugg<span>.</span> Admin</div>
+  <div class="topbar-meta">Dashboard &nbsp;·&nbsp; <strong id="lastUpdated">—</strong></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('bookings',this)">📅 Bookings</button>
+  <button class="tab" onclick="switchTab('nutritionists',this)">👩‍⚕️ Nutritionists</button>
+  <button class="tab" onclick="switchTab('holidays',this)">🎉 Holidays</button>
+  <button class="tab" onclick="switchTab('summaries',this)">📞 Call Summaries</button>
+  <button class="tab" onclick="switchTab('customers',this)">👥 Customers</button>
+</div>
+
+<!-- BOOKINGS TAB -->
+<div class="panel active" id="tabBookings">
+  <div class="controls">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('today',this)">Today</button>
+    <button class="filter-btn" onclick="setFilter('tomorrow',this)">Tomorrow</button>
+    <button class="filter-btn" onclick="setFilter('pending',this)">Pending</button>
+    <button class="filter-btn" onclick="setFilter('confirmed',this)">Confirmed</button>
+    <button class="action-btn green ml-auto" onclick="loadDashboard()">↻ Refresh</button>
+  </div>
+  <div class="summary-row" id="summaryRow"></div>
+  <div class="grid" id="mainGrid"><div class="loading"><span class="spinner"></span>Loading…</div></div>
+</div>
+
+<!-- NUTRITIONISTS TAB -->
+<div class="panel" id="tabNutritionists">
+  <div class="controls">
+    <span style="font-size:13px;font-weight:700;color:var(--grey)">Manage Nutritionists</span>
+    <button class="action-btn primary ml-auto" onclick="openNutModal()">+ Add Nutritionist</button>
+  </div>
+  <div class="nut-mgmt-grid" id="nutGrid"><div class="loading"><span class="spinner"></span>Loading…</div></div>
+</div>
+
+<!-- HOLIDAYS TAB -->
+<div class="panel" id="tabHolidays">
+  <div class="controls">
+    <span style="font-size:13px;font-weight:700;color:var(--grey)">Holiday Management</span>
+    <button class="action-btn primary ml-auto" onclick="openHolidayModal()">+ Add Holiday</button>
+  </div>
+  <div class="holiday-section" id="holidaySection">
+    <div class="loading" style="grid-column:1/-1"><span class="spinner"></span>Loading…</div>
+  </div>
+</div>
+
+<!-- CALL SUMMARIES TAB -->
+<div class="panel" id="tabSummaries">
+  <div class="controls">
+    <span style="font-size:13px;font-weight:700;color:var(--grey)">Call Summaries from n8n</span>
+    <button class="action-btn green ml-auto" onclick="loadSummaries()">↻ Refresh</button>
+  </div>
+  <div class="webhook-info">
+    <strong>🔗 n8n Webhook URL:</strong><br>
+    <span class="webhook-url" id="webhookUrl">—</span><br><br>
+    Point your n8n/SagePilot workflow to this URL. Send a POST with: <code>booking_id</code>, <code>customer_phone</code>, <code>summary</code>, <code>transcript</code>, <code>duration_minutes</code>, <code>sentiment</code> (positive/negative/neutral).
+  </div>
+  <div class="summaries-wrap" id="summariesWrap"><div class="loading"><span class="spinner"></span>Loading…</div></div>
+</div>
+
+<!-- CUSTOMERS TAB -->
+<div class="panel" id="tabCustomers">
+  <div class="controls">
+    <input type="text" id="customerSearch" placeholder="Search by name, phone or product..." oninput="filterCustomers()" style="padding:8px 14px;font-family:var(--font);font-size:13px;border:2px solid var(--border);border-radius:var(--r);outline:none;flex:1;max-width:320px">
+    <button class="filter-btn active" onclick="setCFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setCFilter('unassigned',this)">Unassigned</button>
+    <button class="action-btn green ml-auto" onclick="loadCustomers()">Refresh</button>
+  </div>
+  <div id="customersWrap" style="max-width:1200px;margin:0 auto;padding:0 20px 40px">
+    <div class="loading"><span class="spinner"></span>Loading...</div>
+  </div>
+</div>
+
+<!-- NUTRITIONIST MODAL -->
+<div class="modal-overlay" id="nutModalOverlay" onclick="handleNutOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="nutModalTitle">Add Nutritionist</div>
+      <button class="modal-close" onclick="closeNutModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-row2">
+        <div class="f-group"><label class="f-label">Full Name *</label><input class="f-input" id="mName" type="text" placeholder="Dt. Priya Sharma"></div>
+        <div class="f-group"><label class="f-label">Password *</label><input class="f-input" id="mPassword" type="text" placeholder="Set login password"></div>
+      </div>
+      <div class="f-row2">
+        <div class="f-group"><label class="f-label">Phone</label><input class="f-input" id="mPhone" type="tel" placeholder="+91 98000 00001"></div>
+        <div class="f-group"><label class="f-label">Email</label><input class="f-input" id="mEmail" type="email" placeholder="name@hugg.in"></div>
+      </div>
+      <div class="f-group"><label class="f-label">Bio</label><input class="f-input" id="mBio" type="text" placeholder="Short specialisation description"></div>
+      <div class="f-group">
+        <label class="f-label">Specialty *</label>
+        <select class="f-select" id="mSpecialty">
+          <option value="">— Select —</option>
+          <option value="upper">Upper Gut (Acidity, Heartburn)</option>
+          <option value="lower">Lower Gut (Colitis, IBD, Stool)</option>
+          <option value="metabolic">Metabolic / Diabetes</option>
+          <option value="general">General / Mixed</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Products Handled</label>
+        <div class="products-grid" id="productsGrid">
+          <button type="button" class="prod-toggle" data-prod="ColCalm" data-spec="lower" onclick="togProd(this)">🌿 ColCalm</button>
+          <button type="button" class="prod-toggle" data-prod="Tumgard" data-spec="upper" onclick="togProd(this)">🛡️ Tumgard</button>
+          <button type="button" class="prod-toggle" data-prod="Mango Leaf Tonic" data-spec="metabolic" onclick="togProd(this)">🥭 Mango Leaf Tonic</button>
+          <button type="button" class="prod-toggle" data-prod="Kalmegh Bitter" data-spec="lower" onclick="togProd(this)">🌱 Kalmegh Bitter</button>
+        </div>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Time Windows <span style="font-weight:500;color:var(--grey);font-size:10px">(Add multiple if needed)</span></label>
+        <div id="timeWindowsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px"></div>
+        <button type="button" onclick="addTimeWindow()" style="padding:8px 14px;font-family:var(--font);font-size:12px;font-weight:700;background:var(--gl);color:var(--gd);border:1.5px solid var(--gd);border-radius:var(--r);cursor:pointer">+ Add Time Window</button>
+      </div>
+      <div class="f-group"><label class="f-label">Max Bookings / Day</label><input class="f-input" id="mMax" type="number" min="1" max="50" value="8"></div>
+      <div class="f-group">
+        <label class="f-label">Working Days</label>
+        <div class="days-grid">
+          <button type="button" class="day-toggle" data-day="Mon" onclick="togDay(this)">Mon</button>
+          <button type="button" class="day-toggle" data-day="Tue" onclick="togDay(this)">Tue</button>
+          <button type="button" class="day-toggle" data-day="Wed" onclick="togDay(this)">Wed</button>
+          <button type="button" class="day-toggle" data-day="Thu" onclick="togDay(this)">Thu</button>
+          <button type="button" class="day-toggle" data-day="Fri" onclick="togDay(this)">Fri</button>
+          <button type="button" class="day-toggle" data-day="Sat" onclick="togDay(this)">Sat</button>
+          <button type="button" class="day-toggle" data-day="Sun" onclick="togDay(this)">Sun</button>
+        </div>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Status</label>
+        <div class="toggle-row">
+          <span class="toggle-label" id="activeLabel">Active</span>
+          <button type="button" class="toggle-sw on" id="activeSw" onclick="togActive()"></button>
+        </div>
+      </div>
+      <div class="f-err" id="nutErr"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel-btn" onclick="closeNutModal()">Cancel</button>
+      <button class="modal-save-btn" id="nutSaveBtn" onclick="saveNutritionist()">Add Nutritionist</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOLIDAY MODAL -->
+<div class="modal-overlay" id="holModalOverlay" onclick="handleHolOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Holiday</div>
+      <button class="modal-close" onclick="closeHolModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-group"><label class="f-label">Date *</label><input class="f-input" id="hDate" type="date"></div>
+      <div class="f-group"><label class="f-label">Note (optional)</label><input class="f-input" id="hNote" type="text" placeholder="e.g. Diwali, Team outing…"></div>
+      <div class="f-group">
+        <label class="f-label">Applies to</label>
+        <select class="f-select" id="hNutId">
+          <option value="">All Nutritionists (Global Holiday)</option>
+        </select>
+      </div>
+      <div class="f-err" id="holErr"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel-btn" onclick="closeHolModal()">Cancel</button>
+      <button class="modal-save-btn" onclick="saveHoliday()">Add Holiday</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Delete?</div>
+    <div class="confirm-sub" id="confirmSub"></div>
+    <div class="confirm-btns">
+      <button class="confirm-no" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-yes" id="confirmYes">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SECRET = location.pathname.split('/').pop();
+const API = location.origin;
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const PRODUCTS = ['ColCalm','Tumgard','Mango Leaf Tonic','Kalmegh Bitter'];
+const PROD_ICONS = {'ColCalm':'🌿','Tumgard':'🛡️','Mango Leaf Tonic':'🥭','Kalmegh Bitter':'🌱'};
+const SPEC = {upper:'Upper Gut',lower:'Lower Gut',metabolic:'Metabolic',general:'General'};
+
+let allData=null, allNuts=[], allHols=[], currentFilter='all', editingNutId=null, isActive=true;
+
+// Show webhook URL
+document.getElementById('webhookUrl').textContent = `${location.origin}/api/webhooks/call-summary`;
+
+// ── TABS ──
+function switchTab(name, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const map={bookings:'tabBookings',nutritionists:'tabNutritionists',holidays:'tabHolidays',summaries:'tabSummaries',customers:'tabCustomers'};
+  document.getElementById(map[name]).classList.add('active');
+  if(name==='nutritionists') loadNuts();
+  if(name==='holidays') loadHolidays();
+  if(name==='summaries') loadSummaries();
+  if(name==='customers') loadCustomers();
+}
+
+// ── BOOKINGS ──
+async function loadDashboard(){
+  try{
+    const res=await fetch(`${API}/api/admin/${SECRET}/dashboard`);
+    if(!res.ok){document.getElementById('mainGrid').innerHTML='<div class="loading">Access denied.</div>';return;}
+    allData=await res.json();
+    document.getElementById('lastUpdated').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    renderSummary();renderGrid();
+  }catch(e){document.getElementById('mainGrid').innerHTML='<div class="loading">Could not connect.</div>';}
+}
+function getToday(){return new Date().toISOString().split('T')[0];}
+function getTomorrow(){const d=new Date();d.setDate(d.getDate()+1);return d.toISOString().split('T')[0];}
+function filterBookings(b){
+  if(currentFilter==='today') return b.filter(x=>x.slot_date===getToday());
+  if(currentFilter==='tomorrow') return b.filter(x=>x.slot_date===getTomorrow());
+  if(currentFilter==='pending') return b.filter(x=>x.status==='pending');
+  if(currentFilter==='confirmed') return b.filter(x=>x.status==='confirmed');
+  return b;
+}
+function renderSummary(){
+  if(!allData) return;
+  const all=allData.nutritionists.flatMap(n=>n.bookings);
+  document.getElementById('summaryRow').innerHTML=`
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val">${allData.total_bookings}</div></div>
+    <div class="stat green"><div class="stat-label">Today</div><div class="stat-val">${all.filter(b=>b.slot_date===getToday()).length}</div></div>
+    <div class="stat amber"><div class="stat-label">Pending</div><div class="stat-val">${all.filter(b=>b.status==='pending').length}</div></div>
+    <div class="stat"><div class="stat-label">Confirmed</div><div class="stat-val">${all.filter(b=>b.status==='confirmed').length}</div></div>
+    <div class="stat"><div class="stat-label">Nutritionists</div><div class="stat-val">${allData.nutritionists.length}</div></div>`;
+}
+function renderGrid(){
+  if(!allData) return;
+  document.getElementById('mainGrid').innerHTML=allData.nutritionists.map(n=>{
+    const filtered=filterBookings(n.bookings);
+    const init=n.name.split(' ').slice(-2).map(w=>w[0]).join('');
+    const rows=filtered.length===0
+      ?`<div class="empty-state"><span>📭</span>No bookings for this filter</div>`
+      :filtered.map(b=>`<div class="booking-row">
+          <div class="status-dot ${b.status}"></div>
+          <div class="slot-pill">${b.slot_time}</div>
+          <div class="booking-info">
+            <div class="booking-name">${esc(b.customer_name)}</div>
+            <div class="booking-phone">📱 ${b.customer_phone}</div>
+            <div class="booking-tags">
+              <span class="tag product">${PROD_ICONS[b.product]||''} ${esc(b.product)}</span>
+              <span class="tag date">${b.slot_date}</span>
+              ${(b.conditions||[]).filter(c=>c!=='None').map(c=>`<span class="tag cond">${esc(c)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="booking-actions">
+            ${b.status==='pending'?`<button class="act-btn confirm" onclick="updateStatus('${b.id}','confirmed')">✓</button>`:''}
+            ${b.status!=='cancelled'&&b.status!=='completed'?`<button class="act-btn cancel" onclick="updateStatus('${b.id}','cancelled')">✕</button>`:''}
+            ${b.status==='confirmed'?`<button class="act-btn" onclick="updateStatus('${b.id}','completed')">✓✓</button>`:''}
+          </div>
+        </div>`).join('');
+    return `<div class="nut-card">
+      <div class="nut-header">
+        <div class="nut-avatar">${init}</div>
+        <div class="nut-info"><div class="nut-name">${esc(n.name)}</div><div class="nut-bio">${esc(n.bio||'')}</div></div>
+        <div class="nut-count">${filtered.length} call${filtered.length!==1?'s':''}</div>
+      </div>
+      <div class="bookings-list">${rows}</div>
+    </div>`;
+  }).join('');
+}
+function setFilter(f,el){currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderGrid();}
+async function updateStatus(id,status){
+  try{
+    await fetch(`${API}/api/admin/${SECRET}/bookings/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    showToast(`Marked ${status}`);await loadDashboard();
+  }catch(e){showToast('Failed',true);}
+}
+
+// ── NUTRITIONISTS ──
+async function loadNuts(){
+  document.getElementById('nutGrid').innerHTML='<div class="loading"><span class="spinner"></span>Loading...</div>';
+  try{
+    const [nutsRes, pmRes] = await Promise.all([
+      fetch(`${API}/api/admin/${SECRET}/nutritionists`),
+      fetch(`${API}/api/admin/${SECRET}/product-mappings`)
+    ]);
+    allNuts = await nutsRes.json();
+    if(pmRes.ok){
+      const pm = await pmRes.json();
+      allNuts.forEach(n => { n._products = pm[String(n.id)] || []; });
+    }
+    renderNuts();
+  }catch(e){document.getElementById('nutGrid').innerHTML='<div class="loading">Could not load.</div>';}
+}
+function renderNuts(){
+  if(!allNuts.length){document.getElementById('nutGrid').innerHTML='<div class="loading">No nutritionists yet.</div>';return;}
+  document.getElementById('nutGrid').innerHTML=allNuts.map(n=>{
+    const init=n.name.split(' ').slice(-2).map(w=>w[0]).join('');
+    const days=n.working_days||[];
+    return `<div class="nut-mgmt-card">
+      <div class="nut-mgmt-top">
+        <div class="nut-mgmt-av">${init}</div>
+        <div class="nut-mgmt-info">
+          <div class="nut-mgmt-name">${esc(n.name)}</div>
+          <div class="nut-mgmt-spec">${SPEC[n.specialty]||n.specialty} &nbsp;·&nbsp; <span class="status-badge ${n.active!==false?'badge-active':'badge-inactive'}">${n.active!==false?'Active':'Inactive'}</span></div>
+        </div>
+      </div>
+      <div class="nut-mgmt-body">
+        ${n.phone?`<div class="nut-mgmt-row">📱 <strong>${esc(n.phone)}</strong></div>`:''}
+        ${n.email?`<div class="nut-mgmt-row">✉️ <strong>${esc(n.email)}</strong></div>`:''}
+        ${n.bio?`<div class="nut-mgmt-row">💬 ${esc(n.bio)}</div>`:''}
+        <div class="nut-mgmt-row">Schedule: ${(n.time_windows&&n.time_windows.length?n.time_windows.map(w=>`<strong>${w.start}-${w.end}</strong>`).join(' | '):'10:00-18:00')} | Max <strong>${n.max_bookings_per_day||8}</strong>/day</div>
+        ${(n._products||[]).length?`<div class="nut-mgmt-row" style="flex-wrap:wrap">${(n._products||[]).map(p=>`<span class="prod-chip">${PROD_ICONS[p]||''} ${esc(p)}</span>`).join('')}</div>`:''}
+        <div class="nut-mgmt-row" style="flex-wrap:wrap">${DAYS.map(d=>`<span class="day-chip${days.includes(d)?'':' off'}">${d}</span>`).join('')}</div>
+      </div>
+      <div class="nut-mgmt-actions">
+        <button class="nut-edit-btn" onclick="openNutModal(${n.id})">✏️ Edit</button>
+        <button class="nut-del-btn" onclick="confirmDel(${n.id},'${esc(n.name)}','nutritionist')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── NUT MODAL ──
+function openNutModal(id=null){
+  editingNutId=id;
+  document.getElementById('nutModalTitle').textContent=id?'Edit Nutritionist':'Add Nutritionist';
+  document.getElementById('nutSaveBtn').textContent=id?'Save Changes':'Add Nutritionist';
+  document.getElementById('nutErr').classList.remove('show');
+  // Reset
+  ['mName','mPassword','mPhone','mEmail','mBio'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('mSpecialty').value='';
+  document.getElementById('mMax').value='8';
+  document.querySelectorAll('.day-toggle').forEach(d=>d.classList.remove('on'));
+  document.querySelectorAll('.prod-toggle').forEach(d=>d.classList.remove('on'));
+  setTimeWindows([{start:'10:00',end:'18:00'}]);
+  isActive=true;document.getElementById('activeSw').classList.add('on');document.getElementById('activeLabel').textContent='Active';
+
+  if(id){
+    const n=allNuts.find(x=>x.id===id);
+    if(n){
+      document.getElementById('mName').value=n.name||'';
+      document.getElementById('mPhone').value=n.phone||'';
+      document.getElementById('mEmail').value=n.email||'';
+      document.getElementById('mBio').value=n.bio||'';
+      document.getElementById('mSpecialty').value=n.specialty||'';
+      document.getElementById('mMax').value=n.max_bookings_per_day||8;
+      (n.working_days||[]).forEach(d=>{const el=document.querySelector(`.day-toggle[data-day="${d}"]`);if(el)el.classList.add('on');});
+      isActive=n.active!==false;
+      document.getElementById('activeSw').classList.toggle('on',isActive);
+      document.getElementById('activeLabel').textContent=isActive?'Active':'Inactive';
+    }
+  }
+  document.getElementById('nutModalOverlay').classList.add('open');
+}
+function closeNutModal(){document.getElementById('nutModalOverlay').classList.remove('open');editingNutId=null;}
+function handleNutOverlay(e){if(e.target===document.getElementById('nutModalOverlay'))closeNutModal();}
+function togDay(el){el.classList.toggle('on');}
+function togProd(el){
+  el.classList.toggle('on');
+  const specEl=document.getElementById('mSpecialty');
+  if(!specEl.value){
+    const sel=document.querySelectorAll('.prod-toggle.on');
+    if(sel.length>0) specEl.value=sel[0].dataset.spec||'general';
+  }
+}
+function togActive(){isActive=!isActive;document.getElementById('activeSw').classList.toggle('on',isActive);document.getElementById('activeLabel').textContent=isActive?'Active':'Inactive';}
+
+async function saveNutritionist(){
+  const name=document.getElementById('mName').value.trim();
+  const password=document.getElementById('mPassword').value.trim();
+  const specialty=document.getElementById('mSpecialty').value;
+  const errEl=document.getElementById('nutErr');errEl.classList.remove('show');
+  if(!name){errEl.textContent='Name is required.';errEl.classList.add('show');return;}
+  if(!specialty){errEl.textContent='Specialty is required.';errEl.classList.add('show');return;}
+  if(!editingNutId && !password){errEl.textContent='Password is required.';errEl.classList.add('show');return;}
+
+  const working_days=[...document.querySelectorAll('.day-toggle.on')].map(d=>d.dataset.day);
+  if(working_days.length===0){errEl.textContent='Please select at least one working day.';errEl.classList.add('show');return;}
+  const products=[...document.querySelectorAll('.prod-toggle.on')].map(d=>d.dataset.prod);
+  const time_windows=getTimeWindows();
+  if(!time_windows.length){errEl.textContent='Please add at least one valid time window.';errEl.classList.add('show');return;}
+  const payload={
+    name,specialty,
+    phone:document.getElementById('mPhone').value.trim(),
+    email:document.getElementById('mEmail').value.trim(),
+    bio:document.getElementById('mBio').value.trim(),
+    time_windows,
+    max_bookings_per_day:parseInt(document.getElementById('mMax').value)||8,
+    working_days,products,active:isActive
+  };
+  if(password) payload.password=password;
+
+  const btn=document.getElementById('nutSaveBtn');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const url=editingNutId?`${API}/api/admin/${SECRET}/nutritionists/${editingNutId}`:`${API}/api/admin/${SECRET}/nutritionists`;
+    const res=await fetch(url,{method:editingNutId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||'Failed');
+    showToast(editingNutId?'Nutritionist updated ✓':'Nutritionist added ✓');
+    closeNutModal();await loadNuts();
+  }catch(e){errEl.textContent=e.message;errEl.classList.add('show');}
+  finally{btn.disabled=false;btn.textContent=editingNutId?'Save Changes':'Add Nutritionist';}
+}
+
+// ── HOLIDAYS ──
+async function loadHolidays(){
+  try{
+    const [hRes,nRes]=await Promise.all([
+      fetch(`${API}/api/admin/${SECRET}/holidays`),
+      fetch(`${API}/api/admin/${SECRET}/nutritionists`)
+    ]);
+    allHols=await hRes.json();
+    const nuts=await nRes.json();
+    renderHolidays(nuts);
+    // Populate holiday nutritionist select
+    const sel=document.getElementById('hNutId');
+    sel.innerHTML='<option value="">All Nutritionists (Global Holiday)</option>';
+    nuts.forEach(n=>{const o=document.createElement('option');o.value=n.id;o.textContent=n.name;sel.appendChild(o);});
+  }catch(e){}
+}
+function renderHolidays(nuts){
+  const global=allHols.filter(h=>!h.nutritionist_id);
+  const personal=allHols.filter(h=>h.nutritionist_id);
+  const nutMap={};(nuts||[]).forEach(n=>nutMap[n.id]=n.name);
+
+  document.getElementById('holidaySection').innerHTML=`
+    <div class="holiday-panel">
+      <div class="holiday-panel-header">🌍 Global Holidays <span style="font-size:11px;color:var(--grey);font-weight:500">${global.length} set</span></div>
+      <div class="holiday-list">${global.length===0?'<div style="padding:16px;font-size:13px;color:var(--grey);text-align:center">No global holidays set</div>':global.map(h=>`
+        <div class="holiday-row">
+          <div>
+            <div class="holiday-date">📅 ${h.date}</div>
+            <div class="holiday-note">${h.note||'Holiday'}</div>
+          </div>
+          <button class="del-holiday-btn" onclick="deleteHoliday(${h.id})">✕ Remove</button>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="holiday-panel">
+      <div class="holiday-panel-header">👩‍⚕️ Nutritionist Leaves <span style="font-size:11px;color:var(--grey);font-weight:500">${personal.length} set</span></div>
+      <div class="holiday-list">${personal.length===0?'<div style="padding:16px;font-size:13px;color:var(--grey);text-align:center">No personal leaves set</div>':personal.map(h=>`
+        <div class="holiday-row">
+          <div>
+            <div class="holiday-date">📅 ${h.date}</div>
+            <div class="holiday-note">${h.note||'Leave'}</div>
+          </div>
+          <span class="holiday-who">${nutMap[h.nutritionist_id]||'Unknown'}</span>
+          <button class="del-holiday-btn" onclick="deleteHoliday(${h.id})">✕</button>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+function openHolidayModal(){document.getElementById('holModalOverlay').classList.add('open');document.getElementById('hDate').value='';document.getElementById('hNote').value='';document.getElementById('hNutId').value='';}
+function closeHolModal(){document.getElementById('holModalOverlay').classList.remove('open');}
+function handleHolOverlay(e){if(e.target===document.getElementById('holModalOverlay'))closeHolModal();}
+async function saveHoliday(){
+  const date=document.getElementById('hDate').value;
+  const note=document.getElementById('hNote').value.trim();
+  const nutId=document.getElementById('hNutId').value;
+  const errEl=document.getElementById('holErr');errEl.classList.remove('show');
+  if(!date){errEl.textContent='Date is required.';errEl.classList.add('show');return;}
+  try{
+    const res=await fetch(`${API}/api/admin/${SECRET}/holidays`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date,note,nutritionist_id:nutId||null})});
+    if(!res.ok) throw new Error('Failed');
+    showToast('Holiday added ✓');closeHolModal();await loadHolidays();
+  }catch(e){errEl.textContent='Failed to save.';errEl.classList.add('show');}
+}
+async function deleteHoliday(id){
+  try{
+    await fetch(`${API}/api/admin/${SECRET}/holidays/${id}`,{method:'DELETE'});
+    showToast('Holiday removed');await loadHolidays();
+  }catch(e){showToast('Failed',true);}
+}
+
+// ── CALL SUMMARIES ──
+async function loadSummaries(){
+  document.getElementById('summariesWrap').innerHTML='<div class="loading"><span class="spinner"></span>Loading…</div>';
+  try{
+    const res=await fetch(`${API}/api/admin/${SECRET}/call-summaries`);
+    const data=await res.json();
+    if(!data.length){document.getElementById('summariesWrap').innerHTML='<div class="loading">No call summaries yet. Connect n8n to start receiving them.</div>';return;}
+    document.getElementById('summariesWrap').innerHTML=data.map(s=>{
+      const sentClass=s.sentiment==='positive'?'badge-pos':s.sentiment==='negative'?'badge-neg':'badge-neu';
+      return `<div class="summary-card">
+        <div class="summary-header">
+          <div>
+            <div class="summary-name">${esc(s.bookings?.customer_name||'Unknown')}</div>
+            <div class="summary-phone">📱 ${s.customer_phone||'—'} &nbsp;·&nbsp; ${esc(s.bookings?.product||'—')}</div>
+          </div>
+          <div class="summary-time">${new Date(s.created_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <div class="summary-body">
+          <div class="summary-text">${esc(s.summary||'No summary available')}</div>
+          <div class="summary-meta">
+            ${s.sentiment?`<span class="summary-badge ${sentClass}">${s.sentiment}</span>`:''}
+            ${s.duration_minutes?`<span class="summary-badge badge-neu">⏱ ${s.duration_minutes} min</span>`:''}
+          </div>
+          ${s.transcript?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--grey)">View full transcript</summary><pre style="margin-top:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;color:var(--charcoal)">${esc(s.transcript)}</pre></details>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){document.getElementById('summariesWrap').innerHTML='<div class="loading">Could not load summaries.</div>';}
+}
+
+// ── CONFIRM DELETE ──
+function confirmDel(id,name,type){
+  document.getElementById('confirmTitle').textContent=`Delete ${type}?`;
+  document.getElementById('confirmSub').textContent=`Delete "${name}"? This cannot be undone.`;
+  document.getElementById('confirmYes').onclick=()=>{
+    if(type==='nutritionist') deleteNut(id);
+    closeConfirm();
+  };
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open');}
+async function deleteNut(id){
+  try{
+    await fetch(`${API}/api/admin/${SECRET}/nutritionists/${id}`,{method:'DELETE'});
+    showToast('Deleted');await loadNuts();
+  }catch(e){showToast('Failed',true);}
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showToast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.style.background=err?'#DC3232':'#000';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// Time window helpers
+function addTimeWindow(start,end){
+  start=start||'10:00';end=end||'18:00';
+  const list=document.getElementById('timeWindowsList');
+  const row=document.createElement('div');
+  row.className='tw-row';
+  row.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:4px';
+  const s=document.createElement('input');s.type='time';s.className='f-input tw-start';s.style.cssText='flex:1;padding:8px 10px;font-size:14px';s.value=start;
+  const sep=document.createElement('span');sep.style.cssText='font-size:12px;font-weight:700;color:var(--grey);flex-shrink:0';sep.textContent='to';
+  const e=document.createElement('input');e.type='time';e.className='f-input tw-end';e.style.cssText='flex:1;padding:8px 10px;font-size:14px';e.value=end;
+  const del=document.createElement('button');del.type='button';del.textContent='X';del.style.cssText='padding:6px 10px;font-family:var(--font);font-size:12px;font-weight:700;background:var(--white);color:var(--red);border:1.5px solid var(--red);border-radius:var(--r);cursor:pointer;flex-shrink:0';del.onclick=function(){row.remove();};
+  row.appendChild(s);row.appendChild(sep);row.appendChild(e);row.appendChild(del);
+  list.appendChild(row);
+}
+function getTimeWindows(){
+  const windows=[];
+  document.querySelectorAll('#timeWindowsList .tw-row').forEach(row=>{
+    const s=row.querySelector('.tw-start'),e=row.querySelector('.tw-end');
+    if(s&&e&&s.value&&e.value&&s.value<e.value) windows.push({start:s.value,end:e.value});
+  });
+  return windows;
+}
+function setTimeWindows(windows){
+  document.getElementById('timeWindowsList').innerHTML='';
+  if(!windows||!windows.length){addTimeWindow('10:00','18:00');return;}
+  windows.forEach(w=>addTimeWindow(w.start,w.end));
+}
+
+// Customers
+let allCustomers=[], cFilter='all', _lastNuts=[];
+async function loadCustomers(){
+  document.getElementById('customersWrap').innerHTML='<div class="loading"><span class="spinner"></span>Loading...</div>';
+  try{
+    const [cRes,nRes]=await Promise.all([fetch(`${API}/api/admin/${SECRET}/customers`),fetch(`${API}/api/admin/${SECRET}/nutritionists`)]);
+    allCustomers=await cRes.json();_lastNuts=await nRes.json();renderCustomers();
+  }catch(e){document.getElementById('customersWrap').innerHTML='<div class="loading">Could not load.</div>';}
+}
+function setCFilter(f,el){cFilter=f;document.querySelectorAll('#tabCustomers .filter-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderCustomers();}
+function filterCustomers(){renderCustomers();}
+function renderCustomers(){
+  const search=(document.getElementById('customerSearch')?.value||'').toLowerCase();
+  let list=allCustomers;
+  if(cFilter==='unassigned') list=list.filter(c=>!c.nutritionist_id);
+  if(search) list=list.filter(c=>(c.customer_name||'').toLowerCase().includes(search)||(c.customer_phone||'').includes(search)||(c.product||'').toLowerCase().includes(search));
+  if(!list.length){document.getElementById('customersWrap').innerHTML='<div class="loading">No customers found.</div>';return;}
+  document.getElementById('customersWrap').innerHTML=list.map(c=>{
+    const init=(c.customer_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const assignedNut=_lastNuts.find(n=>n.id===c.nutritionist_id);
+    const uniqueConds=[...new Set((c.health_issues||[]).map(h=>h.key_condition).filter(Boolean))];
+    const contexts=(c.sagepilot_context||[]).slice(-3).reverse();
+    const orders=c.order_history?.orders||[];
+    return `<div class="cust-card"><div class="cust-header"><div class="cust-avatar">${esc(init)}</div><div class="cust-info"><div class="cust-name">${esc(c.customer_name||'Unknown')}</div><div class="cust-phone">${c.customer_phone||'-'} | ${esc(c.customer_email||'-')}</div></div>${c.product?`<span class="cust-product">${esc(c.product)}</span>`:'<span class="cust-product" style="background:var(--yl);color:var(--yd)">Unknown</span>'}<div style="text-align:right;font-size:11px;color:var(--grey)">${c.total_orders||0} orders / Rs.${c.total_spent||0}</div></div><div class="cust-body">${orders.length?`<div class="cust-section"><div class="cust-section-title">Orders</div>${orders.map(o=>`<div style="font-size:12px;padding:3px 0;border-bottom:1px solid var(--border)"><strong>${esc(o.sku)}</strong> #${o.order_id}</div>`).join('')}</div>`:''} ${uniqueConds.length?`<div class="cust-section"><div class="cust-section-title">Health Issues</div>${uniqueConds.map(h=>`<span class="health-tag">${esc(h)}</span>`).join('')}</div>`:''} ${contexts.length?`<div class="cust-section cust-section-full"><div class="cust-section-title">Recent Conversations</div>${contexts.map(ctx=>`<div class="context-item"><div class="context-date">${new Date(ctx.recorded_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div>${esc(ctx.summary)}</div>`).join('')}</div>`:''}</div><div class="cust-footer">${assignedNut?`<span class="assigned-badge">Assigned: ${esc(assignedNut.name)}</span>`:'<span style="font-size:12px;color:var(--red);font-weight:600">Unassigned</span>'}<select class="assign-select" id="asel-${c.id}"><option value="">-- Reassign --</option>${_lastNuts.map(n=>`<option value="${n.id}" ${n.id===c.nutritionist_id?'selected':''}>${esc(n.name)}</option>`).join('')}</select><button class="assign-btn" onclick="assignCustomer('${c.id}')">Save</button></div></div>`;
+  }).join('');
+}
+async function assignCustomer(id){
+  const sel=document.getElementById(`asel-${id}`);const nutId=sel?.value;if(!nutId)return;
+  try{await fetch(`${API}/api/admin/${SECRET}/customers/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({nutritionist_id:parseInt(nutId)})});showToast('Customer assigned');await loadCustomers();}catch(e){showToast('Failed',true);}
+}
+
+setInterval(()=>{if(document.getElementById('tabBookings').classList.contains('active'))loadDashboard();},60000);
+loadDashboard();
+</script>
+</body>
+</html>

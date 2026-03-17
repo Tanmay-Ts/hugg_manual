@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hugg — Nutritionist Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--g:rgb(85,185,131);--gd:rgb(52,148,100);--gl:rgb(230,248,238);--y:rgb(251,210,140);--yd:rgb(180,120,20);--yl:rgb(254,245,220);--bg:rgb(248,248,245);--white:#fff;--border:rgb(220,220,215);--black:#000;--grey:rgb(110,110,110);--red:rgb(210,50,50);--shadow:4px 4px 0 #000;--shadow-sm:2px 2px 0 #000;--font:'Outfit',sans-serif;--r:10px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:#1a1a1a;min-height:100vh}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--white);border:2px solid var(--black);border-radius:16px;padding:32px 28px;width:100%;max-width:380px;box-shadow:var(--shadow)}
+.login-brand{font-size:22px;font-weight:900;color:var(--black);letter-spacing:-0.03em;margin-bottom:4px}.login-brand span{color:var(--g)}
+.login-sub{font-size:14px;color:var(--grey);margin-bottom:24px}
+.f-group{margin-bottom:14px}
+.f-label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--grey);margin-bottom:5px}
+.f-input{width:100%;padding:12px 14px;font-family:var(--font);font-size:15px;font-weight:500;color:var(--black);background:var(--bg);border:2px solid var(--border);border-radius:var(--r);outline:none;transition:all 0.15s;-webkit-appearance:none}
+.f-input:focus{border-color:var(--black);background:var(--white)}
+.login-btn{width:100%;padding:14px;font-family:var(--font);font-size:15px;font-weight:800;background:var(--black);color:var(--white);border:none;border-radius:var(--r);cursor:pointer;margin-top:4px;transition:all 0.12s}
+.login-btn:active{transform:scale(0.98)}
+.login-err{font-size:13px;color:var(--red);font-weight:600;margin-top:8px;display:none}
+.login-err.show{display:block}
+
+/* DASHBOARD */
+.dash-wrap{display:none}
+.topbar{background:var(--black);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:54px}
+.topbar-name{font-size:16px;font-weight:800;color:var(--white)}
+.topbar-name span{color:var(--g)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-spec{font-size:12px;color:#888}
+.logout-btn{padding:6px 14px;font-family:var(--font);font-size:12px;font-weight:700;background:transparent;color:#888;border:1px solid #444;border-radius:20px;cursor:pointer;transition:all 0.15s}
+.logout-btn:hover{color:var(--white);border-color:var(--white)}
+
+.controls{max-width:900px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-btn{padding:6px 14px;font-family:var(--font);font-size:12px;font-weight:700;border:2px solid var(--border);border-radius:20px;background:var(--white);cursor:pointer;color:var(--grey);transition:all 0.15s}
+.filter-btn.active{background:var(--black);color:var(--white);border-color:var(--black)}
+.refresh-btn{margin-left:auto;padding:8px 14px;font-family:var(--font);font-size:12px;font-weight:700;background:var(--g);border:2px solid var(--black);border-radius:var(--r);cursor:pointer}
+
+.summary-row{max-width:900px;margin:0 auto;padding:0 20px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--white);border:2px solid var(--black);border-radius:var(--r);padding:12px 16px;box-shadow:var(--shadow-sm)}
+.stat-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--grey);margin-bottom:4px}
+.stat-val{font-size:24px;font-weight:900;color:var(--black);line-height:1}
+.stat.green .stat-val{color:var(--gd)}.stat.amber .stat-val{color:var(--yd)}
+
+.bookings-wrap{max-width:900px;margin:0 auto;padding:0 20px 40px;display:flex;flex-direction:column;gap:14px}
+.booking-card{background:var(--white);border:2px solid var(--black);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.booking-card-header{padding:14px 16px;border-bottom:2px solid var(--black);display:flex;align-items:center;gap:12px}
+.slot-badge{background:var(--black);color:var(--white);font-size:13px;font-weight:800;padding:6px 12px;border-radius:8px;flex-shrink:0}
+.booking-card-name{flex:1}
+.booking-card-cname{font-size:16px;font-weight:800;color:var(--black)}
+.booking-card-phone{font-size:13px;color:var(--grey);margin-top:1px}
+.booking-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:10px;flex-shrink:0}
+.status-pending{background:var(--yl);color:var(--yd)}
+.status-confirmed{background:var(--gl);color:var(--gd)}
+.status-completed{background:#f0f0f0;color:#666}
+
+.booking-card-body{padding:14px 16px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.detail-item{background:var(--bg);border-radius:var(--r);padding:10px 12px}
+.detail-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--grey);margin-bottom:4px}
+.detail-val{font-size:13px;font-weight:600;color:var(--black);line-height:1.4}
+.symptoms-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.sym-tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--gl);color:var(--gd);border:1px solid var(--gd)}
+.cond-tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--yl);color:var(--yd);border:1px solid var(--yd)}
+
+/* CALL SUMMARY SECTION */
+.summary-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.summary-section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--grey);margin-bottom:8px}
+.summary-box{background:var(--bg);border-radius:var(--r);padding:12px;font-size:13px;color:var(--black);line-height:1.6}
+
+/* NOTES + ACTIONS */
+.booking-card-footer{padding:14px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.notes-row{display:flex;gap:8px}
+.notes-input{flex:1;padding:10px 12px;font-family:var(--font);font-size:13px;font-weight:500;color:var(--black);background:var(--bg);border:2px solid var(--border);border-radius:var(--r);outline:none;transition:all 0.15s;resize:none;min-height:42px}
+.notes-input:focus{border-color:var(--black);background:var(--white)}
+.save-notes-btn{padding:10px 16px;font-family:var(--font);font-size:12px;font-weight:700;background:var(--black);color:var(--white);border:none;border-radius:var(--r);cursor:pointer;white-space:nowrap}
+.action-row{display:flex;gap:8px}
+.action-btn{flex:1;padding:10px;font-family:var(--font);font-size:13px;font-weight:700;border-radius:var(--r);cursor:pointer;transition:all 0.12s;border:2px solid var(--black)}
+.btn-confirm{background:var(--g);color:var(--black)}
+.btn-complete{background:var(--black);color:var(--white)}
+.btn-confirm:disabled,.btn-complete:disabled{opacity:0.4;cursor:not-allowed}
+
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(0,0,0,0.1);border-top-color:var(--black);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:48px;color:var(--grey);font-size:14px}
+.empty span{font-size:36px;display:block;margin-bottom:8px}
+.nc-card{background:var(--white);border:2px solid var(--black);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.nc-header{padding:14px 16px;border-bottom:2px solid var(--black);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nc-av{width:38px;height:38px;border-radius:50%;background:var(--gl);border:2px solid var(--black);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--gd);flex-shrink:0}
+.nc-name{font-size:15px;font-weight:800;color:var(--black)}
+.nc-phone{font-size:12px;color:var(--grey)}
+.nc-prod{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;background:var(--gl);color:var(--gd);border:1px solid var(--gd);flex-shrink:0}
+.nc-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.nc-body{grid-template-columns:1fr}}
+.nc-section{background:var(--bg);border-radius:var(--r);padding:10px 12px}
+.nc-section-full{grid-column:1/-1}
+.nc-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--grey);margin-bottom:6px}
+.nc-htag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;margin:2px;background:var(--yl);color:var(--yd);border:1px solid var(--yd)}
+.nc-ctx{font-size:12px;color:var(--black);line-height:1.5;padding:6px 0;border-bottom:1px solid var(--border)}
+.nc-ctx:last-child{border-bottom:none}
+.nc-ctx-date{font-size:10px;color:var(--grey);margin-bottom:2px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--black);color:#fff;font-size:13px;font-weight:600;padding:10px 18px;border-radius:var(--r);box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:all 0.25s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <div class="login-brand">Hugg<span>.</span></div>
+    <div class="login-sub">Nutritionist Portal — Sign in with your email</div>
+    <div class="f-group">
+      <label class="f-label">Email Address</label>
+      <input class="f-input" type="email" id="loginName" placeholder="e.g. priya@hugg.in" autocomplete="email">
+    </div>
+    <div class="f-group">
+      <label class="f-label">Password</label>
+      <input class="f-input" type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-err" id="loginErr"></div>
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash-wrap" id="dashWrap">
+  <div class="topbar">
+    <div class="topbar-name">Hugg<span>.</span> &nbsp;<span id="dashName" style="color:#fff;font-weight:700;font-size:15px"></span></div>
+    <div class="topbar-right">
+      <span class="topbar-spec" id="dashSpec"></span>
+      <button class="logout-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div style="background:var(--white);border-bottom:2px solid var(--black);padding:0 20px;display:flex;gap:0">
+    <button class="nut-tab active" id="tabBookingsBtn" onclick="showNutTab('bookings',this)" style="padding:12px 18px;font-family:var(--font);font-size:13px;font-weight:700;color:var(--grey);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap">📅 Bookings</button>
+    <button class="nut-tab" id="tabCustomersBtn" onclick="showNutTab('customers',this)" style="padding:12px 18px;font-family:var(--font);font-size:13px;font-weight:700;color:var(--grey);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap">👥 My Customers</button>
+  </div>
+
+  <!-- BOOKINGS PANEL -->
+  <div id="nutBookingsPanel">
+  <div class="controls">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('today',this)">Today</button>
+    <button class="filter-btn" onclick="setFilter('upcoming',this)">Upcoming</button>
+    <button class="filter-btn" onclick="setFilter('pending',this)">Pending</button>
+    <button class="filter-btn" onclick="setFilter('confirmed',this)">Confirmed</button>
+    <button class="refresh-btn" onclick="loadBookings()">↻ Refresh</button>
+  </div>
+
+  <div class="summary-row" id="dashStats"></div>
+  <div class="bookings-wrap" id="bookingsWrap"><div class="empty"><span class="spinner"></span></div></div>
+  </div><!-- end nutBookingsPanel -->
+
+  <!-- CUSTOMERS PANEL -->
+  <div id="nutCustomersPanel" style="display:none">
+    <div class="controls">
+      <input type="text" id="nutCustSearch" placeholder="Search customers…" oninput="renderNutCustomers()" style="padding:8px 14px;font-family:var(--font);font-size:13px;border:2px solid var(--border);border-radius:10px;outline:none;flex:1;max-width:280px">
+      <button class="refresh-btn" onclick="loadNutCustomers()">↻ Refresh</button>
+    </div>
+    <div id="nutCustomersWrap" style="max-width:900px;margin:0 auto;padding:0 20px 40px;display:flex;flex-direction:column;gap:14px">
+      <div class="empty"><span class="spinner"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = location.origin;
+const SPEC = {upper:'Upper Gut Specialist',lower:'Lower Gut Specialist',metabolic:'Metabolic Specialist',general:'General Specialist'};
+
+let session = null;
+let allBookings = [];
+let currentFilter = 'all';
+
+// ── LOGIN ──
+async function doLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  const pass=document.getElementById('loginPass').value.trim();
+  const errEl=document.getElementById('loginErr');errEl.classList.remove('show');
+  if(!name||!pass){errEl.textContent='Please enter your name and password.';errEl.classList.add('show');return;}
+  try{
+    const res=await fetch(`${API}/api/nutritionist/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,password:pass})});
+    const data=await res.json();
+    if(!res.ok){errEl.textContent=data.error||'Login failed';errEl.classList.add('show');return;}
+    session={id:data.id,name:data.name,specialty:data.specialty,password:pass};
+    sessionStorage.setItem('nut_session',JSON.stringify(session));
+    showDashboard();
+  }catch(e){errEl.textContent='Connection error';errEl.classList.add('show');}
+}
+
+function showDashboard(){
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('dashWrap').style.display='block';
+  document.getElementById('dashName').textContent=session.name;
+  document.getElementById('dashSpec').textContent=SPEC[session.specialty]||'Nutritionist';
+  loadBookings();
+}
+
+function logout(){
+  sessionStorage.removeItem('nut_session');
+  session=null;allBookings=[];
+  document.getElementById('loginWrap').style.display='flex';
+  document.getElementById('dashWrap').style.display='none';
+  document.getElementById('loginName').value='';
+  document.getElementById('loginPass').value='';
+}
+
+// ── BOOKINGS ──
+async function loadBookings(){
+  try{
+    const res=await fetch(`${API}/api/nutritionist/${session.id}/bookings?password=${encodeURIComponent(session.password)}`);
+    if(!res.ok){showToast('Session expired. Please login again.',true);logout();return;}
+    allBookings=await res.json();
+    renderStats();renderBookings();
+  }catch(e){showToast('Could not load bookings.',true);}
+}
+
+function getToday(){const now=new Date();const ist=new Date(now.getTime()+(5.5*60*60*1000));return ist.toISOString().split('T')[0];}
+
+function filterBookings(){
+  if(currentFilter==='today') return allBookings.filter(b=>b.slot_date===getToday());
+  if(currentFilter==='upcoming') return allBookings.filter(b=>b.slot_date>=getToday()&&b.status!=='completed');
+  if(currentFilter==='pending') return allBookings.filter(b=>b.status==='pending');
+  if(currentFilter==='confirmed') return allBookings.filter(b=>b.status==='confirmed');
+  return allBookings;
+}
+
+function setFilter(f,el){currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderBookings();}
+
+function renderStats(){
+  const today=allBookings.filter(b=>b.slot_date===getToday()).length;
+  const pending=allBookings.filter(b=>b.status==='pending').length;
+  const confirmed=allBookings.filter(b=>b.status==='confirmed').length;
+  const completed=allBookings.filter(b=>b.status==='completed').length;
+  document.getElementById('dashStats').innerHTML=`
+    <div class="stat"><div class="stat-label">Total Assigned</div><div class="stat-val">${allBookings.length}</div></div>
+    <div class="stat green"><div class="stat-label">Today</div><div class="stat-val">${today}</div></div>
+    <div class="stat amber"><div class="stat-label">Pending</div><div class="stat-val">${pending}</div></div>
+    <div class="stat"><div class="stat-label">Confirmed</div><div class="stat-val">${confirmed}</div></div>
+    <div class="stat"><div class="stat-label">Completed</div><div class="stat-val">${completed}</div></div>`;
+}
+
+function renderBookings(){
+  const filtered=filterBookings();
+  const wrap=document.getElementById('bookingsWrap');
+  if(!filtered.length){wrap.innerHTML='<div class="empty"><span>📭</span>No bookings for this filter</div>';return;}
+
+  wrap.innerHTML=filtered.map(b=>{
+    const syms=(b.symptoms||[]).filter(Boolean);
+    const conds=(b.conditions||[]).filter(c=>c&&c!=='None');
+    const summary=b.call_summaries&&b.call_summaries.length>0?b.call_summaries[0]:null;
+    const statusClass=`status-${b.status}`;
+    const statusLabel={pending:'Pending',confirmed:'Confirmed',completed:'Completed'}[b.status]||b.status;
+
+    return `<div class="booking-card" id="bc-${b.id}">
+      <div class="booking-card-header">
+        <div class="slot-badge">${b.slot_time}</div>
+        <div class="booking-card-name">
+          <div class="booking-card-cname">${esc(b.customer_name)}</div>
+          <div class="booking-card-phone">📱 ${b.customer_phone} &nbsp;·&nbsp; 📅 ${b.slot_date}</div>
+        </div>
+        <span class="booking-status ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="booking-card-body">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Product</div>
+            <div class="detail-val">${esc(b.product||'—')}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Stool Type</div>
+            <div class="detail-val">${esc(b.stool_type||'Not specified')}</div>
+          </div>
+        </div>
+        ${syms.length?`<div class="detail-item" style="margin-bottom:10px">
+          <div class="detail-label">Symptoms</div>
+          <div class="symptoms-list">${syms.map(s=>`<span class="sym-tag">${esc(s)}</span>`).join('')}</div>
+        </div>`:''}
+        ${conds.length?`<div class="detail-item" style="margin-bottom:10px">
+          <div class="detail-label">Diagnosed Conditions</div>
+          <div class="symptoms-list">${conds.map(c=>`<span class="cond-tag">${esc(c)}</span>`).join('')}</div>
+        </div>`:''}
+        ${summary?`<div class="summary-section">
+          <div class="summary-section-title">📞 Call Summary</div>
+          <div class="summary-box">${esc(summary.summary)}</div>
+        </div>`:''}
+      </div>
+      <div class="booking-card-footer">
+        <div class="notes-row">
+          <textarea class="notes-input" id="notes-${b.id}" placeholder="Add notes about this patient…" rows="2">${esc(b.notes||'')}</textarea>
+          <button class="save-notes-btn" onclick="saveNotes('${b.id}')">Save Notes</button>
+        </div>
+        <div class="action-row">
+          ${b.status==='pending'?`<button class="action-btn btn-confirm" onclick="updateBooking('${b.id}','confirmed')">✓ Confirm Call</button>`:''}
+          ${b.status==='confirmed'?`<button class="action-btn btn-complete" onclick="updateBooking('${b.id}','completed')">✓ Mark Complete</button>`:''}
+          ${b.status==='completed'?`<div style="font-size:13px;color:var(--grey);font-weight:600;text-align:center;padding:8px">✅ Call completed</div>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function updateBooking(id, status){
+  try{
+    const res=await fetch(`${API}/api/nutritionist/${session.id}/bookings/${id}`,{
+      method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:session.password,status})
+    });
+    if(!res.ok) throw new Error();
+    showToast(`Marked as ${status} ✓`);
+    await loadBookings();
+  }catch(e){showToast('Update failed',true);}
+}
+
+async function saveNotes(id){
+  const notes=document.getElementById(`notes-${id}`)?.value||'';
+  try{
+    const res=await fetch(`${API}/api/nutritionist/${session.id}/bookings/${id}`,{
+      method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:session.password,notes})
+    });
+    if(!res.ok) throw new Error();
+    showToast('Notes saved ✓');
+  }catch(e){showToast('Save failed',true);}
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showToast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.style.background=err?'#DC3232':'#000';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// ── NUT TAB SWITCHING ──
+function showNutTab(tab, el){
+  document.querySelectorAll('.nut-tab').forEach(t=>{t.style.color='var(--grey)';t.style.borderBottomColor='transparent';});
+  el.style.color='var(--black)';el.style.borderBottomColor='var(--black)';
+  document.getElementById('nutBookingsPanel').style.display=tab==='bookings'?'block':'none';
+  document.getElementById('nutCustomersPanel').style.display=tab==='customers'?'block':'none';
+  if(tab==='customers') loadNutCustomers();
+}
+
+// ── SAGEPILOT CUSTOMERS ──
+let allNutCustomers=[];
+
+async function loadNutCustomers(){
+  document.getElementById('nutCustomersWrap').innerHTML='<div class="empty"><span class="spinner"></span></div>';
+  try{
+    const res=await fetch(`${API}/api/nutritionist/${session.id}/customers?password=${encodeURIComponent(session.password)}`);
+    if(!res.ok){showToast('Could not load customers',true);return;}
+    allNutCustomers=await res.json();
+    renderNutCustomers();
+  }catch(e){showToast('Could not load customers',true);}
+}
+
+function renderNutCustomers(){
+  const wrap=document.getElementById('nutCustomersWrap');
+  const search=(document.getElementById('nutCustSearch')?.value||'').toLowerCase();
+  let list=allNutCustomers;
+  if(search) list=list.filter(c=>(c.customer_name||'').toLowerCase().includes(search)||(c.customer_phone||'').includes(search));
+  if(!list.length){wrap.innerHTML='<div class="empty"><span>👥</span>No customers assigned yet</div>';return;}
+
+  wrap.innerHTML=list.map(c=>{
+    const init=(c.customer_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const orders=(c.order_history?.orders||[]);
+    const uniqueConds=[...new Set((c.health_issues||[]).map(h=>h.key_condition).filter(Boolean))];
+    const contexts=(c.sagepilot_context||[]).slice(-3).reverse();
+    return `<div class="nc-card">
+      <div class="nc-header">
+        <div class="nc-av">${esc(init)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="nc-name">${esc(c.customer_name||'Unknown')}</div>
+          <div class="nc-phone">📱 ${c.customer_phone||'—'} &nbsp;·&nbsp; ✉️ ${esc(c.customer_email||'—')}</div>
+        </div>
+        ${c.product?`<span class="nc-prod">${esc(c.product)}</span>`:''}
+        <div style="font-size:11px;color:var(--grey);text-align:right">${c.total_orders||0} orders · ₹${c.total_spent||0}<br><span style="font-size:10px">${esc(c.all_skus||'')}</span></div>
+      </div>
+      <div class="nc-body">
+        ${orders.length?`<div class="nc-section">
+          <div class="nc-label">📦 Orders</div>
+          ${orders.map(o=>`<div style="font-size:12px;padding:3px 0;border-bottom:1px solid var(--border)"><strong>${esc(o.sku)}</strong> · #${o.order_id} · <span style="color:var(--grey)">${new Date(o.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</span></div>`).join('')}
+        </div>`:''}
+        ${uniqueConds.length?`<div class="nc-section">
+          <div class="nc-label">🩺 Health Issues</div>
+          ${uniqueConds.map(h=>`<span class="nc-htag">${esc(h)}</span>`).join('')}
+        </div>`:''}
+        ${contexts.length?`<div class="nc-section nc-section-full">
+          <div class="nc-label">💬 Recent Conversations</div>
+          ${contexts.map(ctx=>`<div class="nc-ctx">
+            <div class="nc-ctx-date">${new Date(ctx.recorded_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+            ${esc(ctx.summary)}
+          </div>`).join('')}
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Auto-restore session
+const saved=sessionStorage.getItem('nut_session');
+if(saved){try{session=JSON.parse(saved);showDashboard();}catch(e){}}
+</script>
+</body>
+</html>

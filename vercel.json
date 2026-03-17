@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/server.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/admin/(.*)", "dest": "api/server.js" },
+    { "src": "/nutritionist", "dest": "api/server.js" },
+    { "src": "/api/(.*)", "dest": "api/server.js" },
+    { "src": "/(.*\\.html)", "dest": "public/$1" },
+    { "src": "/(.*\\.(png|jpg|jpeg|gif|svg|ico))", "dest": "public/$1" },
+    { "src": "/(.*)", "dest": "api/server.js" }
+  ]
+}
